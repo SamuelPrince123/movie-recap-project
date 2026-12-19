@@ -94,3 +94,26 @@ form button:hover { background: #2563eb; }
 .status-completed { background: #14532d; color: #bbf7d0; }
 .status-failed { background: #7f1d1d; color: #fecaca; }
 .status-created { background: #1e3a8a; color: #bfdbfe; }
+
+/* Progress bar (upload page) */
+.progress-bar {
+  background: #334155;
+  height: 1.25rem;
+  border-radius: .35rem;
+  overflow: hidden;
+  margin: .5rem 0;
+}
+.progress-fill {
+  height: 100%;
+  background: #3b82f6;
+  width: 0;
+  transition: width .15s ease;
+}
+select {
+  padding: .5rem .75rem;
+  border-radius: .35rem;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  min-width: 300px;
+}

@@ -1,5 +1,4 @@
 // Shared API helper for Movie Recap Studio
-// Backend URL — change this later when you deploy the backend online.
 const API_BASE = "http://127.0.0.1:8000";
 
 async function apiRequest(path, options = {}) {
@@ -19,9 +18,38 @@ async function apiRequest(path, options = {}) {
     }
     return await res.json();
   } catch (e) {
-    // Network errors (backend offline, DNS, CORS) land here
     throw new Error(e.message || "Network error");
   }
+}
+
+// Upload with progress — uses XMLHttpRequest because fetch can't report upload progress
+function uploadClipWithProgress(projectId, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_BASE}/api/projects/${projectId}/upload`, true);
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) {
+        onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { resolve(JSON.parse(xhr.responseText)); }
+        catch (_) { resolve({ raw: xhr.responseText }); }
+      } else {
+        let msg = `HTTP ${xhr.status}`;
+        try { const d = JSON.parse(xhr.responseText); if (d.detail) msg = d.detail; } catch (_) {}
+        reject(new Error(msg));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network error during upload"));
+    xhr.ontimeout = () => reject(new Error("Upload timed out"));
+
+    const form = new FormData();
+    form.append("file", file);
+    xhr.send(form);
+  });
 }
 
 window.api = {
@@ -29,9 +57,8 @@ window.api = {
   health: () => apiRequest("/api/health"),
   listProjects: () => apiRequest("/api/projects"),
   createProject: (movie_title) =>
-    apiRequest("/api/projects", {
-      method: "POST",
-      body: JSON.stringify({ movie_title }),
-    }),
+    apiRequest("/api/projects", { method: "POST", body: JSON.stringify({ movie_title }) }),
   getProject: (id) => apiRequest(`/api/projects/${id}`),
+  getProjectFiles: (id) => apiRequest(`/api/projects/${id}/files`),
+  uploadClip: uploadClipWithProgress,
 };

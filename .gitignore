@@ -30,3 +30,4 @@ node_modules/
 !.env.example
 backend/movie_recap.db
 backend/*.db
+backend/uploads/
