@@ -126,3 +126,13 @@ select {
   margin-bottom: .5rem;
 }
 .mini-card strong { color: #93c5fd; }
+
+.conf-badge {
+  padding: .15rem .5rem;
+  border-radius: .25rem;
+  font-size: .85rem;
+  font-weight: 600;
+}
+.conf-high { background: #14532d; color: #bbf7d0; }
+.conf-medium { background: #78350f; color: #fde68a; }
+.conf-low { background: #7f1d1d; color: #fecaca; }
