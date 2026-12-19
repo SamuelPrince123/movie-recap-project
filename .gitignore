@@ -28,3 +28,5 @@ Thumbs.db
 # Node (for later)
 node_modules/
 !.env.example
+backend/movie_recap.db
+backend/*.db

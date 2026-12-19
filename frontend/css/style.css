@@ -34,3 +34,63 @@ h2 { margin-top: 0; }
 @media (max-width: 640px) {
   .topbar { flex-direction: column; align-items: flex-start; gap: .75rem; }
 }
+
+/* Banner + cards */
+.banner {
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  margin-bottom: 1rem;
+  background: #334155;
+}
+.banner-ok { background: #14532d; color: #bbf7d0; }
+.banner-error { background: #7f1d1d; color: #fecaca; }
+
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: .5rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.card h3 { margin-top: 0; }
+
+form input[type="text"] {
+  padding: .5rem .75rem;
+  border-radius: .35rem;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  min-width: 260px;
+}
+form button {
+  padding: .5rem 1rem;
+  border-radius: .35rem;
+  border: none;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+form button:hover { background: #2563eb; }
+
+.project-list { list-style: none; padding: 0; margin: 0; }
+.project-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  padding: .5rem 0;
+  border-bottom: 1px solid #334155;
+}
+.proj-id { color: #94a3b8; font-family: monospace; }
+.proj-title { flex: 1; font-weight: 600; }
+.proj-status {
+  padding: .15rem .5rem;
+  border-radius: .25rem;
+  font-size: .8rem;
+  background: #334155;
+  color: #cbd5e1;
+}
+.status-completed { background: #14532d; color: #bbf7d0; }
+.status-failed { background: #7f1d1d; color: #fecaca; }
+.status-created { background: #1e3a8a; color: #bfdbfe; }
