@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environment
+backend/venv/
+venv/
+.venv/
+
+# Secrets & environment
+.env
+.env.*
+*.key
+*.pem
+
+# Local processing files
+local-processor/tmp/
+local-processor/output/
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Node (for later)
+node_modules/
