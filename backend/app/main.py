@@ -12,16 +12,17 @@ from sqlalchemy.orm import Session
 
 from backend.app.database import Job, Project, get_db, init_db
 from backend.app.gemini_analysis import analyze_video
+from backend.app.research import research_movie
 from backend.app.schemas import ProjectCreate, ProjectOut
 from backend.app.uploads import list_project_files, save_upload
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-app = FastAPI(title="Movie Recap Studio API", version="0.5.0")
+app = FastAPI(title="Movie Recap Studio API", version="0.6.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # restrict later to FRONTEND_ORIGIN when deployed
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -39,13 +40,13 @@ def root():
 def health():
     return {
         "status": "ok",
-        "version": "0.5.0",
+        "version": "0.6.0",
         "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
+        "tmdb_configured": bool(os.getenv("TMDB_API_KEY", "").strip()),
+        "omdb_configured": bool(os.getenv("OMDB_API_KEY", "").strip()),
     }
 
-
-# ---------- Projects ----------
 
 @app.post("/api/projects", response_model=ProjectOut, status_code=201)
 def create_project(payload: ProjectCreate, db: Session = Depends(get_db)):
@@ -70,8 +71,6 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
         raise HTTPException(404, "Project not found")
     return project
 
-
-# ---------- Uploads ----------
 
 @app.post("/api/projects/{project_id}/upload")
 async def upload_clip(
@@ -122,10 +121,7 @@ def get_project_files(project_id: int, db: Session = Depends(get_db)):
     return {"project_id": project_id, "files": list_project_files(project_id)}
 
 
-# ---------- Gemini analysis ----------
-
 def _daily_gemini_call_count(db: Session) -> int:
-    """Gemini analysis jobs started today (UTC)."""
     today = date.today()
     return (
         db.query(func.count(Job.id))
@@ -138,7 +134,6 @@ def _daily_gemini_call_count(db: Session) -> int:
 
 @app.post("/api/projects/{project_id}/analyze")
 def analyze_project(project_id: int, db: Session = Depends(get_db)):
-    """Run Gemini video analysis on the uploaded clip."""
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -207,7 +202,6 @@ def analyze_project(project_id: int, db: Session = Depends(get_db)):
 
 @app.get("/api/projects/{project_id}/analysis")
 def get_analysis(project_id: int, db: Session = Depends(get_db)):
-    """Return the stored Gemini analysis for a project, if any."""
     job = (
         db.query(Job)
         .filter(Job.project_id == project_id, Job.step_name == "gemini_analysis")
@@ -221,6 +215,67 @@ def get_analysis(project_id: int, db: Session = Depends(get_db)):
         "status": job.status,
         "error": job.error_message,
         "analysis": json.loads(job.result_json) if job.result_json else None,
+        "started_at": job.started_at,
+        "completed_at": job.completed_at,
+    }
+
+
+@app.post("/api/projects/{project_id}/research")
+def research_project(project_id: int, db: Session = Depends(get_db)):
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    job = Job(
+        project_id=project_id,
+        step_name="research",
+        status="processing",
+        started_at=datetime.utcnow(),
+    )
+    db.add(job)
+    project.status = "researching"
+    project.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(job)
+
+    try:
+        research = research_movie(project.movie_title)
+    except Exception as e:
+        job.status = "failed"
+        job.error_message = str(e)
+        job.completed_at = datetime.utcnow()
+        project.status = "failed"
+        project.error_message = str(e)
+        project.updated_at = datetime.utcnow()
+        db.commit()
+        raise HTTPException(500, f"Research failed: {e}")
+
+    job.status = "completed"
+    job.result_json = json.dumps(research)
+    job.completed_at = datetime.utcnow()
+    project.status = "researched"
+    project.error_message = None
+    project.updated_at = datetime.utcnow()
+    db.commit()
+
+    return {"project_id": project_id, "status": "researched", "research": research}
+
+
+@app.get("/api/projects/{project_id}/research")
+def get_research(project_id: int, db: Session = Depends(get_db)):
+    job = (
+        db.query(Job)
+        .filter(Job.project_id == project_id, Job.step_name == "research")
+        .order_by(Job.id.desc())
+        .first()
+    )
+    if not job:
+        raise HTTPException(404, "No research yet for this project")
+    return {
+        "project_id": project_id,
+        "status": job.status,
+        "error": job.error_message,
+        "research": json.loads(job.result_json) if job.result_json else None,
         "started_at": job.started_at,
         "completed_at": job.completed_at,
     }
