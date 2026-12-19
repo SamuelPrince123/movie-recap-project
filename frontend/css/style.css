@@ -117,3 +117,12 @@ select {
   color: #e2e8f0;
   min-width: 300px;
 }
+
+.mini-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: .35rem;
+  padding: .6rem .8rem;
+  margin-bottom: .5rem;
+}
+.mini-card strong { color: #93c5fd; }

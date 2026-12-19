@@ -1,20 +1,27 @@
 import json
-from datetime import datetime
+import os
+from datetime import datetime, date
+from pathlib import Path
 from typing import List
 
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.app.database import Job, Project, get_db, init_db
+from backend.app.gemini_analysis import analyze_video
 from backend.app.schemas import ProjectCreate, ProjectOut
 from backend.app.uploads import list_project_files, save_upload
 
-app = FastAPI(title="Movie Recap Studio API", version="0.3.0")
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+app = FastAPI(title="Movie Recap Studio API", version="0.5.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # TODO: restrict to FRONTEND_ORIGIN once deployed
+    allow_origins=["*"],  # restrict later to FRONTEND_ORIGIN when deployed
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -30,7 +37,12 @@ def root():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "version": "0.3.0"}
+    return {
+        "status": "ok",
+        "version": "0.5.0",
+        "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
+        "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
+    }
 
 
 # ---------- Projects ----------
@@ -67,7 +79,6 @@ async def upload_clip(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
-    """Upload the source movie clip for a project."""
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -77,7 +88,6 @@ async def upload_clip(
     except ValueError as e:
         raise HTTPException(400, str(e))
 
-    # Record the upload step
     job = Job(
         project_id=project_id,
         step_name="upload",
@@ -110,3 +120,107 @@ def get_project_files(project_id: int, db: Session = Depends(get_db)):
     if not project:
         raise HTTPException(404, "Project not found")
     return {"project_id": project_id, "files": list_project_files(project_id)}
+
+
+# ---------- Gemini analysis ----------
+
+def _daily_gemini_call_count(db: Session) -> int:
+    """Gemini analysis jobs started today (UTC)."""
+    today = date.today()
+    return (
+        db.query(func.count(Job.id))
+        .filter(Job.step_name == "gemini_analysis")
+        .filter(func.date(Job.started_at) == today.isoformat())
+        .scalar()
+        or 0
+    )
+
+
+@app.post("/api/projects/{project_id}/analyze")
+def analyze_project(project_id: int, db: Session = Depends(get_db)):
+    """Run Gemini video analysis on the uploaded clip."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    folder = Path(__file__).resolve().parent.parent / "uploads" / f"project_{project_id}"
+    video_path = None
+    for ext in (".mp4", ".mov", ".avi", ".mkv", ".webm"):
+        candidate = folder / f"original{ext}"
+        if candidate.exists():
+            video_path = candidate
+            break
+
+    if video_path is None:
+        raise HTTPException(400, "No uploaded clip found. Upload one first.")
+
+    max_calls = int(os.getenv("MAX_GEMINI_CALLS_PER_DAY", "20"))
+    used = _daily_gemini_call_count(db)
+    if used >= max_calls:
+        raise HTTPException(
+            429,
+            f"Daily Gemini API limit reached ({used}/{max_calls}). Try again tomorrow.",
+        )
+
+    job = Job(
+        project_id=project_id,
+        step_name="gemini_analysis",
+        status="processing",
+        started_at=datetime.utcnow(),
+    )
+    db.add(job)
+    project.status = "analyzing"
+    project.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(job)
+
+    try:
+        analysis = analyze_video(video_path)
+    except Exception as e:
+        job.status = "failed"
+        job.error_message = str(e)
+        job.completed_at = datetime.utcnow()
+        project.status = "failed"
+        project.error_message = str(e)
+        project.updated_at = datetime.utcnow()
+        db.commit()
+
+        msg = str(e)
+        if "429" in msg or "quota" in msg.lower() or "rate limit" in msg.lower():
+            raise HTTPException(
+                429,
+                "Your Gemini API usage limit has been reached. "
+                "Please try again when your quota resets.",
+            )
+        raise HTTPException(500, f"Gemini analysis failed: {msg}")
+
+    job.status = "completed"
+    job.result_json = json.dumps(analysis)
+    job.completed_at = datetime.utcnow()
+    project.status = "analyzed"
+    project.error_message = None
+    project.updated_at = datetime.utcnow()
+    db.commit()
+
+    return {"project_id": project_id, "status": "analyzed", "analysis": analysis}
+
+
+@app.get("/api/projects/{project_id}/analysis")
+def get_analysis(project_id: int, db: Session = Depends(get_db)):
+    """Return the stored Gemini analysis for a project, if any."""
+    job = (
+        db.query(Job)
+        .filter(Job.project_id == project_id, Job.step_name == "gemini_analysis")
+        .order_by(Job.id.desc())
+        .first()
+    )
+    if not job:
+        raise HTTPException(404, "No analysis yet for this project")
+    return {
+        "project_id": project_id,
+        "status": job.status,
+        "error": job.error_message,
+        "analysis": json.loads(job.result_json) if job.result_json else None,
+        "started_at": job.started_at,
+        "completed_at": job.completed_at,
+    }
