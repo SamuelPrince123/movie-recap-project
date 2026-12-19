@@ -66,4 +66,6 @@ window.api = {
   getResearch: (id) => apiRequest(`/api/projects/${id}/research`),
   compareProject: (id) => apiRequest(`/api/projects/${id}/compare`, { method: "POST" }),
   getComparison: (id) => apiRequest(`/api/projects/${id}/comparison`),
+  buildStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`, { method: "POST" }),
+  getStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`),
 };
