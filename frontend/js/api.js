@@ -22,7 +22,6 @@ async function apiRequest(path, options = {}) {
   }
 }
 
-// Upload with progress — XMLHttpRequest because fetch can't report upload progress
 function uploadClipWithProgress(projectId, file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -63,4 +62,6 @@ window.api = {
   uploadClip: uploadClipWithProgress,
   analyzeProject: (id) => apiRequest(`/api/projects/${id}/analyze`, { method: "POST" }),
   getAnalysis: (id) => apiRequest(`/api/projects/${id}/analysis`),
+  researchProject: (id) => apiRequest(`/api/projects/${id}/research`, { method: "POST" }),
+  getResearch: (id) => apiRequest(`/api/projects/${id}/research`),
 };

@@ -23,10 +23,60 @@
   </header>
 
   <main class="container">
-    <h2>Research</h2>
-    <p class="muted">This section is under construction. Functionality will be added in later phases.</p>
+    <h2>Movie Research</h2>
+    <div id="status-banner" class="banner">Loading…</div>
+
+    <section class="card">
+      <h3>1. Choose a project</h3>
+      <select id="project-select">
+        <option value="">— select a project —</option>
+      </select>
+      <p id="project-status" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h3>2. Run research</h3>
+      <p class="muted">Looks up the movie on TMDB, OMDb, and Wikipedia. Takes ~5 seconds.</p>
+      <button id="research-btn" disabled>Research this movie</button>
+      <p id="research-msg" class="muted"></p>
+    </section>
+
+    <section id="results-section" style="display:none;">
+
+      <section class="card">
+        <h3>Overview</h3>
+        <div id="overview-box"></div>
+      </section>
+
+      <section class="card">
+        <h3>Cast &amp; Crew</h3>
+        <div id="cast-box"></div>
+      </section>
+
+      <section class="card">
+        <h3>Plot summary (OMDb / IMDb)</h3>
+        <p id="omdb-plot"></p>
+      </section>
+
+      <section class="card">
+        <h3>Full plot (Wikipedia)</h3>
+        <div id="wikipedia-plot" style="white-space: pre-wrap;"></div>
+      </section>
+
+      <section class="card">
+        <h3>Sources</h3>
+        <ul id="sources-list"></ul>
+      </section>
+
+      <section class="card">
+        <h3>Could not verify</h3>
+        <ul id="unverified-list"></ul>
+      </section>
+
+    </section>
   </main>
 
-  <script src="../js/app.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/research.js"></script>
 </body>
 </html>
