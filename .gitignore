@@ -27,3 +27,4 @@ Thumbs.db
 
 # Node (for later)
 node_modules/
+!.env.example
