@@ -5,9 +5,9 @@ from pathlib import Path
 from typing import List
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -29,7 +29,7 @@ except ImportError:
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-app = FastAPI(title="Movie Recap Studio API", version="1.1.0")
+app = FastAPI(title="Movie Recap Studio API", version="1.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -51,7 +51,7 @@ def root():
 def health():
     return {
         "status": "ok",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
         "tmdb_configured": bool(os.getenv("TMDB_API_KEY", "").strip()),
@@ -744,3 +744,210 @@ def download_narration(project_id: int, db: Session = Depends(get_db)):
     if not path.exists():
         raise HTTPException(404, "No narration generated for this project")
     return FileResponse(path, media_type="audio/mpeg", filename=f"narration-project-{project_id}.mp3")
+
+
+# ---------- Video processing worker endpoints ----------
+
+@app.post("/api/projects/{project_id}/video")
+def trigger_video_export(project_id: int, db: Session = Depends(get_db)):
+    """Queue a project for local video processing by the worker."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    tts_job = _latest_completed_job(db, project_id, "tts")
+    if not tts_job or not tts_job.result_json:
+        raise HTTPException(400, "No completed TTS. Generate narration first.")
+
+    folder = Path(__file__).resolve().parent.parent / "uploads" / f"project_{project_id}"
+    clip_found = any(
+        (folder / f"original{ext}").exists()
+        for ext in (".mp4", ".mov", ".avi", ".mkv", ".webm")
+    )
+    if not clip_found:
+        raise HTTPException(400, "No clip uploaded.")
+
+    existing = db.query(Job).filter(
+        Job.project_id == project_id,
+        Job.step_name == "video_export",
+        Job.status.in_(["pending", "processing"]),
+    ).first()
+    if existing:
+        return {
+            "project_id": project_id,
+            "job_id": existing.id,
+            "status": existing.status,
+            "message": "A video export job is already queued or running.",
+        }
+
+    job = Job(
+        project_id=project_id,
+        step_name="video_export",
+        status="pending",
+    )
+    db.add(job)
+    project.status = "queued_for_export"
+    project.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(job)
+
+    return {
+        "project_id": project_id,
+        "job_id": job.id,
+        "status": "pending",
+        "message": "Job queued. The local worker will pick it up within a few seconds.",
+    }
+
+
+@app.get("/api/worker/next-job")
+def worker_next_job(db: Session = Depends(get_db)):
+    """Return the next pending video_export job. 204 if none available."""
+    job = (
+        db.query(Job)
+        .filter(Job.step_name == "video_export", Job.status == "pending")
+        .order_by(Job.id)
+        .first()
+    )
+    if not job:
+        return Response(status_code=204)
+
+    job.status = "processing"
+    job.started_at = datetime.utcnow()
+    project = db.query(Project).filter(Project.id == job.project_id).first()
+    if project:
+        project.status = "video_processing"
+        project.updated_at = datetime.utcnow()
+    db.commit()
+
+    return {
+        "job_id": job.id,
+        "project_id": job.project_id,
+        "movie_title": project.movie_title if project else "",
+    }
+
+
+@app.post("/api/projects/{project_id}/worker/complete")
+async def worker_complete(
+    project_id: int,
+    file: UploadFile = File(...),
+    clip_duration: float = Form(0),
+    narration_duration: float = Form(0),
+    db: Session = Depends(get_db),
+):
+    """Worker uploads the final video and reports success."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    job = (
+        db.query(Job)
+        .filter(
+            Job.project_id == project_id,
+            Job.step_name == "video_export",
+            Job.status == "processing",
+        )
+        .order_by(Job.id.desc())
+        .first()
+    )
+    if not job:
+        raise HTTPException(400, "No processing job found for this project")
+
+    folder = Path(__file__).resolve().parent.parent / "uploads" / f"project_{project_id}"
+    folder.mkdir(parents=True, exist_ok=True)
+    final_path = folder / "final.mp4"
+
+    size = 0
+    with open(final_path, "wb") as f:
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            size += len(chunk)
+            f.write(chunk)
+
+    result = {
+        "final_filename": "final.mp4",
+        "final_size_bytes": size,
+        "clip_duration": clip_duration,
+        "narration_duration": narration_duration,
+        "video_url": f"/api/projects/{project_id}/download/final",
+    }
+
+    job.status = "completed"
+    job.result_json = json.dumps(result)
+    job.completed_at = datetime.utcnow()
+    project.status = "video_ready"
+    project.error_message = None
+    project.updated_at = datetime.utcnow()
+    db.commit()
+
+    return {"project_id": project_id, "status": "video_ready", "result": result}
+
+
+@app.post("/api/projects/{project_id}/worker/fail")
+def worker_fail(project_id: int, payload: dict, db: Session = Depends(get_db)):
+    """Worker reports a failure."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    job = (
+        db.query(Job)
+        .filter(
+            Job.project_id == project_id,
+            Job.step_name == "video_export",
+            Job.status == "processing",
+        )
+        .order_by(Job.id.desc())
+        .first()
+    )
+    if not job:
+        raise HTTPException(400, "No processing job found for this project")
+
+    error = payload.get("error", "Unknown error")
+    job.status = "failed"
+    job.error_message = error
+    job.completed_at = datetime.utcnow()
+    project.status = "failed"
+    project.error_message = error
+    project.updated_at = datetime.utcnow()
+    db.commit()
+
+    return {"project_id": project_id, "status": "failed"}
+
+
+@app.get("/api/projects/{project_id}/video")
+def get_video_status(project_id: int, db: Session = Depends(get_db)):
+    """Return status of the latest video_export job."""
+    job = (
+        db.query(Job)
+        .filter(Job.project_id == project_id, Job.step_name == "video_export")
+        .order_by(Job.id.desc())
+        .first()
+    )
+    if not job:
+        raise HTTPException(404, "No video export job yet for this project")
+    return {
+        "project_id": project_id,
+        "status": job.status,
+        "error": job.error_message,
+        "result": json.loads(job.result_json) if job.result_json else None,
+        "started_at": job.started_at,
+        "completed_at": job.completed_at,
+    }
+
+
+@app.get("/api/projects/{project_id}/download/final")
+def download_final(project_id: int, db: Session = Depends(get_db)):
+    """Serve the final video."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    path = (
+        Path(__file__).resolve().parent.parent
+        / "uploads" / f"project_{project_id}" / "final.mp4"
+    )
+    if not path.exists():
+        raise HTTPException(404, "No final video yet. Run the worker first.")
+    return FileResponse(path, media_type="video/mp4", filename=f"final-project-{project_id}.mp4")
