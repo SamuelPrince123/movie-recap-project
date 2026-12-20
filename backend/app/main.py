@@ -29,7 +29,7 @@ except ImportError:
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-app = FastAPI(title="Movie Recap Studio API", version="1.0.0")
+app = FastAPI(title="Movie Recap Studio API", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -51,7 +51,7 @@ def root():
 def health():
     return {
         "status": "ok",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
         "tmdb_configured": bool(os.getenv("TMDB_API_KEY", "").strip()),
@@ -711,3 +711,36 @@ def get_tts_audio(project_id: int, db: Session = Depends(get_db)):
         raise HTTPException(404, "No audio file yet. Generate TTS first.")
 
     return FileResponse(audio_path, media_type="audio/mpeg", filename=f"narration-project-{project_id}.mp3")
+
+
+# ---------- Download endpoints (for the local worker) ----------
+
+@app.get("/api/projects/{project_id}/download/clip")
+def download_clip(project_id: int, db: Session = Depends(get_db)):
+    """Serve the uploaded movie clip for local download."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    folder = Path(__file__).resolve().parent.parent / "uploads" / f"project_{project_id}"
+    for ext in (".mp4", ".mov", ".avi", ".mkv", ".webm"):
+        candidate = folder / f"original{ext}"
+        if candidate.exists():
+            return FileResponse(candidate, media_type="video/mp4", filename=f"clip-project-{project_id}{ext}")
+    raise HTTPException(404, "No clip uploaded for this project")
+
+
+@app.get("/api/projects/{project_id}/download/narration")
+def download_narration(project_id: int, db: Session = Depends(get_db)):
+    """Serve the narration MP3 for local download."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    path = (
+        Path(__file__).resolve().parent.parent
+        / "uploads" / f"project_{project_id}" / "narration.mp3"
+    )
+    if not path.exists():
+        raise HTTPException(404, "No narration generated for this project")
+    return FileResponse(path, media_type="audio/mpeg", filename=f"narration-project-{project_id}.mp3")
