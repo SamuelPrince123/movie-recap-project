@@ -31,3 +31,4 @@ node_modules/
 backend/movie_recap.db
 backend/*.db
 backend/uploads/
+local-processor/work/
