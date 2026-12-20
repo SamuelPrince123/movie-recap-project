@@ -61,6 +61,44 @@
           <a id="download-link" class="button-like" download>Download MP4</a>
         </div>
       </section>
+
+      <section id="youtube-section" class="card" style="display:none;">
+        <h3>4. Upload to YouTube</h3>
+        <p class="muted">
+          Your existing uploader (<code>Upload Desk</code>) requires you to pick the video file.
+          Follow these three steps:
+        </p>
+
+        <div class="yt-step">
+          <strong>Step 1.</strong> Click <em>Download MP4</em> above to save the video file.
+        </div>
+        <div class="yt-step">
+          <strong>Step 2.</strong> Click <em>Open YouTube Uploader</em> below and pick the downloaded file.
+        </div>
+        <div class="yt-step">
+          <strong>Step 3.</strong> Copy the suggested title and description below and paste them into the uploader.
+        </div>
+
+        <div class="button-row">
+          <a id="yt-uploader-link" class="button-like" target="_blank" rel="noopener">
+            Open YouTube Uploader ↗
+          </a>
+        </div>
+
+        <label class="field-label">Suggested title (max 100 chars)</label>
+        <input type="text" id="yt-title" maxlength="100" class="yt-input">
+        <div class="button-row">
+          <button id="yt-copy-title" class="btn-small">Copy title</button>
+        </div>
+
+        <label class="field-label">Suggested description</label>
+        <textarea id="yt-desc" rows="12" class="script-textarea"></textarea>
+        <div class="button-row">
+          <button id="yt-copy-desc" class="btn-small">Copy description</button>
+        </div>
+
+        <p id="yt-copy-msg" class="muted"></p>
+      </section>
     </section>
   </main>
 

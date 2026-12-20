@@ -10,6 +10,13 @@ const resultsSection = document.getElementById("results-section");
 const videoMeta = document.getElementById("video-meta");
 const videoPlayer = document.getElementById("video-player");
 const downloadLink = document.getElementById("download-link");
+const youtubeSection = document.getElementById("youtube-section");
+const ytTitle = document.getElementById("yt-title");
+const ytDesc = document.getElementById("yt-desc");
+const ytUploaderLink = document.getElementById("yt-uploader-link");
+const ytCopyTitle = document.getElementById("yt-copy-title");
+const ytCopyDesc = document.getElementById("yt-copy-desc");
+const ytCopyMsg = document.getElementById("yt-copy-msg");
 
 let currentProjectId = null;
 let pollTimer = null;
@@ -34,6 +41,19 @@ function stopPolling() {
   }
 }
 
+async function loadYoutubeMetadata(projectId) {
+  try {
+    const meta = await window.api.getYoutubeMetadata(projectId);
+    ytTitle.value = meta.suggested_title || "";
+    ytDesc.value = meta.suggested_description || "";
+    ytUploaderLink.href = meta.uploader_url || "https://samuelprince123.github.io/chess/";
+    youtubeSection.style.display = "block";
+    ytCopyMsg.textContent = "";
+  } catch (e) {
+    ytCopyMsg.textContent = `⚠️ Could not load YouTube metadata: ${e.message}`;
+  }
+}
+
 async function refreshStatus() {
   if (!currentProjectId) return;
   try {
@@ -50,19 +70,18 @@ async function refreshStatus() {
         `Narration: ${formatDuration(res.result.narration_duration)} · ` +
         `Final: ${humanSize(res.result.final_size_bytes)}`;
       showVideo(res.result, currentProjectId);
+      loadYoutubeMetadata(currentProjectId);
     } else if (res.status === "failed") {
       jobDetails.textContent = `❌ ${res.error || "Unknown error"}`;
     } else {
       jobDetails.textContent = "";
     }
 
-    // Keep polling if job is still in progress
     if (res.status === "pending" || res.status === "processing") {
       stopPolling();
       pollTimer = setTimeout(refreshStatus, 3000);
     }
   } catch (e) {
-    // 404 = no job yet, that's fine
     jobStatus.textContent = "—";
     jobDetails.textContent = "";
   }
@@ -106,6 +125,7 @@ projectSelect.addEventListener("change", () => {
   currentProjectId = projectSelect.value || null;
   queueBtn.disabled = !currentProjectId;
   resultsSection.style.display = "none";
+  youtubeSection.style.display = "none";
   if (currentProjectId) {
     projectStatus.textContent = `Project #${currentProjectId} selected.`;
     refreshStatus();
@@ -129,6 +149,23 @@ queueBtn.addEventListener("click", async () => {
   } finally {
     queueBtn.disabled = false;
   }
+});
+
+async function copyToClipboard(text, confirmEl) {
+  try {
+    await navigator.clipboard.writeText(text);
+    confirmEl.textContent = "✅ Copied to clipboard.";
+  } catch (e) {
+    confirmEl.textContent = "❌ Copy failed — select the text and use Ctrl+C.";
+  }
+}
+
+ytCopyTitle.addEventListener("click", () => {
+  copyToClipboard(ytTitle.value, ytCopyMsg);
+});
+
+ytCopyDesc.addEventListener("click", () => {
+  copyToClipboard(ytDesc.value, ytCopyMsg);
 });
 
 loadProjects();

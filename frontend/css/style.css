@@ -195,3 +195,30 @@ select + .field-label { margin-top: 1rem; }
   font-weight: 600;
   font-size: .85rem;
 }
+
+/* YouTube upload section */
+.yt-step {
+  padding: .5rem 0;
+  border-bottom: 1px solid #334155;
+}
+.yt-step:last-of-type { border-bottom: none; }
+.yt-input {
+  width: 100%;
+  padding: .5rem .75rem;
+  border-radius: .35rem;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 1rem;
+}
+.btn-small {
+  padding: .4rem .8rem;
+  border-radius: .35rem;
+  border: none;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: .85rem;
+}
+.btn-small:hover { background: #2563eb; }

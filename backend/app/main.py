@@ -29,7 +29,7 @@ except ImportError:
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-app = FastAPI(title="Movie Recap Studio API", version="1.2.0")
+app = FastAPI(title="Movie Recap Studio API", version="1.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -51,7 +51,7 @@ def root():
 def health():
     return {
         "status": "ok",
-        "version": "1.2.0",
+        "version": "1.3.0",
         "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
         "tmdb_configured": bool(os.getenv("TMDB_API_KEY", "").strip()),
@@ -1010,7 +1010,7 @@ def settings_summary(db: Session = Depends(get_db)):
     ]
 
     return {
-        "version": "1.2.0",
+        "version": "1.3.0",
         "api_status": {
             "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
             "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
@@ -1035,4 +1035,72 @@ def settings_summary(db: Session = Depends(get_db)):
             "total": total_projects,
         },
         "recent_jobs": recent,
+    }
+
+
+# ---------- YouTube metadata for the uploader ----------
+
+UPLOADER_URL = "https://samuelprince123.github.io/chess/"
+
+
+@app.get("/api/projects/{project_id}/youtube-metadata")
+def youtube_metadata(project_id: int, db: Session = Depends(get_db)):
+    """Suggest YouTube title + description based on project data."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    storyline_job = _latest_completed_job(db, project_id, "storyline")
+    research_job = _latest_completed_job(db, project_id, "research")
+    script_job = _latest_completed_job(db, project_id, "script")
+
+    storyline = json.loads(storyline_job.result_json) if storyline_job and storyline_job.result_json else None
+    research = json.loads(research_job.result_json) if research_job and research_job.result_json else None
+    script = json.loads(script_job.result_json) if script_job and script_job.result_json else None
+
+    # --- Build title ---
+    title = project.movie_title
+    if script and script.get("estimated_total_duration_seconds"):
+        mins = round(script["estimated_total_duration_seconds"] / 60)
+        title = f"{project.movie_title} — Full Movie Recap in {mins} Minutes"
+    else:
+        title = f"{project.movie_title} — Full Movie Recap"
+    if len(title) > 100:
+        title = title[:100]
+
+    # --- Build description ---
+    lines = []
+    if storyline and storyline.get("logline"):
+        lines.append(storyline["logline"])
+        lines.append("")
+
+    if research:
+        tmdb = research.get("tmdb") or {}
+        if tmdb.get("title"):
+            meta_line = f"🎬 {tmdb['title']}"
+            if tmdb.get("release_date"):
+                meta_line += f" ({tmdb['release_date'][:4]})"
+            if tmdb.get("genres"):
+                meta_line += f" · {', '.join(tmdb['genres'])}"
+            lines.append(meta_line)
+        if tmdb.get("director"):
+            lines.append(f"Director: {', '.join(tmdb['director'])}")
+        if tmdb.get("cast"):
+            cast_names = [c["name"] for c in tmdb["cast"][:5]]
+            lines.append(f"Starring: {', '.join(cast_names)}")
+        if tmdb.get("rating"):
+            lines.append(f"Rating: {tmdb['rating']}/10")
+        lines.append("")
+
+    lines.append("This is an original movie recap narration. All commentary is written in our own words.")
+    lines.append("")
+    lines.append("#MovieRecap #MovieExplanation #FullMovie")
+    description = "\n".join(lines)
+
+    return {
+        "project_id": project_id,
+        "movie_title": project.movie_title,
+        "suggested_title": title,
+        "suggested_description": description,
+        "uploader_url": UPLOADER_URL,
     }

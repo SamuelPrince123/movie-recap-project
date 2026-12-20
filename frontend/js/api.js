@@ -87,4 +87,5 @@ window.api = {
   getVideoStatus: (id) => apiRequest(`/api/projects/${id}/video`),
   finalVideoUrl: (id) => `${API_BASE}/api/projects/${id}/download/final?t=${Date.now()}`,
   settingsSummary: () => apiRequest("/api/settings/summary"),
+  getYoutubeMetadata: (id) => apiRequest(`/api/projects/${id}/youtube-metadata`),
 };
