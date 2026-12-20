@@ -157,3 +157,24 @@ select {
   gap: .5rem;
   margin-top: .75rem;
 }
+
+/* TTS page */
+.field-label {
+  display: block;
+  margin-top: .75rem;
+  margin-bottom: .25rem;
+  font-weight: 600;
+  font-size: .9rem;
+}
+select + .field-label { margin-top: 1rem; }
+
+.button-like {
+  display: inline-block;
+  padding: .5rem 1rem;
+  border-radius: .35rem;
+  background: #3b82f6;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+.button-like:hover { background: #2563eb; }

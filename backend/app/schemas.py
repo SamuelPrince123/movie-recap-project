@@ -20,3 +20,10 @@ class ProjectOut(BaseModel):
 
     class Config:
         from_attributes = True  # SQLAlchemy object → Pydantic model
+
+
+class TTSRequest(BaseModel):
+    """Voice, speed, and pitch for Edge TTS generation."""
+    voice: str = "en-US-GuyNeural"
+    rate: str = "+0%"
+    pitch: str = "+0Hz"

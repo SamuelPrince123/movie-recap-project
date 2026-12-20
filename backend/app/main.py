@@ -7,6 +7,7 @@ from typing import List
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -14,14 +15,21 @@ from backend.app.comparison import compare_sources
 from backend.app.database import Job, Project, get_db, init_db
 from backend.app.gemini_analysis import analyze_video
 from backend.app.research import research_movie
-from backend.app.schemas import ProjectCreate, ProjectOut
+from backend.app.schemas import ProjectCreate, ProjectOut, TTSRequest
 from backend.app.script_generator import generate_script
 from backend.app.storyline import build_storyline
+from backend.app.tts import generate_audio, get_voices_cached
 from backend.app.uploads import list_project_files, save_upload
+
+try:
+    import edge_tts  # noqa: F401
+    EDGE_TTS_AVAILABLE = True
+except ImportError:
+    EDGE_TTS_AVAILABLE = False
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-app = FastAPI(title="Movie Recap Studio API", version="0.9.0")
+app = FastAPI(title="Movie Recap Studio API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -43,11 +51,12 @@ def root():
 def health():
     return {
         "status": "ok",
-        "version": "0.9.0",
+        "version": "1.0.0",
         "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
         "tmdb_configured": bool(os.getenv("TMDB_API_KEY", "").strip()),
         "omdb_configured": bool(os.getenv("OMDB_API_KEY", "").strip()),
+        "edge_tts_available": EDGE_TTS_AVAILABLE,
     }
 
 
@@ -129,6 +138,17 @@ def _daily_gemini_call_count(db: Session) -> int:
     return (
         db.query(func.count(Job.id))
         .filter(Job.step_name.in_(["gemini_analysis", "comparison", "storyline", "script"]))
+        .filter(func.date(Job.started_at) == today.isoformat())
+        .scalar()
+        or 0
+    )
+
+
+def _daily_tts_count(db: Session) -> int:
+    today = date.today()
+    return (
+        db.query(func.count(Job.id))
+        .filter(Job.step_name == "tts")
         .filter(func.date(Job.started_at) == today.isoformat())
         .scalar()
         or 0
@@ -468,7 +488,6 @@ def get_storyline(project_id: int, db: Session = Depends(get_db)):
 
 @app.post("/api/projects/{project_id}/script")
 def script_project(project_id: int, db: Session = Depends(get_db)):
-    """Generate a YouTube movie-recap narration script from the storyline."""
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -547,7 +566,6 @@ def get_script(project_id: int, db: Session = Depends(get_db)):
 
 @app.put("/api/projects/{project_id}/script")
 def update_script(project_id: int, payload: dict, db: Session = Depends(get_db)):
-    """Overwrite the full_script text of the latest script job (user edits)."""
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -567,3 +585,129 @@ def update_script(project_id: int, payload: dict, db: Session = Depends(get_db))
     db.commit()
 
     return {"project_id": project_id, "status": "updated"}
+
+
+# ---------- Text-to-speech (Edge TTS) ----------
+
+@app.get("/api/tts/voices")
+def tts_voices():
+    """List available English Edge TTS voices."""
+    if not EDGE_TTS_AVAILABLE:
+        raise HTTPException(500, "edge-tts is not installed on the server")
+    try:
+        voices = get_voices_cached("en")
+    except Exception as e:
+        raise HTTPException(500, f"Could not fetch voices: {e}")
+    return {"voices": voices}
+
+
+@app.post("/api/projects/{project_id}/tts")
+def tts_project(project_id: int, payload: TTSRequest, db: Session = Depends(get_db)):
+    """Generate narration audio from the latest script using Edge TTS."""
+    if not EDGE_TTS_AVAILABLE:
+        raise HTTPException(500, "edge-tts is not installed on the server")
+
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    script_job = _latest_completed_job(db, project_id, "script")
+    if not script_job or not script_job.result_json:
+        raise HTTPException(400, "No completed script. Generate script first.")
+
+    script_data = json.loads(script_job.result_json)
+    text = (script_data.get("full_script") or "").strip()
+    if not text:
+        raise HTTPException(400, "Script is empty.")
+
+    job = Job(
+        project_id=project_id,
+        step_name="tts",
+        status="processing",
+        started_at=datetime.utcnow(),
+    )
+    db.add(job)
+    project.status = "tts_processing"
+    project.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(job)
+
+    audio_path = (
+        Path(__file__).resolve().parent.parent
+        / "uploads" / f"project_{project_id}" / "narration.mp3"
+    )
+
+    try:
+        generate_audio(text, payload.voice, payload.rate, payload.pitch, audio_path)
+    except Exception as e:
+        job.status = "failed"
+        job.error_message = str(e)
+        job.completed_at = datetime.utcnow()
+        project.status = "failed"
+        project.error_message = str(e)
+        project.updated_at = datetime.utcnow()
+        db.commit()
+        raise HTTPException(500, f"TTS failed: {e}")
+
+    audio_size = audio_path.stat().st_size
+    result = {
+        "voice": payload.voice,
+        "rate": payload.rate,
+        "pitch": payload.pitch,
+        "text_length": len(text),
+        "audio_filename": audio_path.name,
+        "audio_size_bytes": audio_size,
+        "audio_url": f"/api/projects/{project_id}/tts/audio",
+    }
+
+    job.status = "completed"
+    job.result_json = json.dumps(result)
+    job.completed_at = datetime.utcnow()
+    project.status = "tts_ready"
+    project.error_message = None
+    project.updated_at = datetime.utcnow()
+    db.commit()
+
+    return {
+        "project_id": project_id,
+        "status": "tts_ready",
+        "tts": result,
+        "daily_tts_generations": _daily_tts_count(db),
+    }
+
+
+@app.get("/api/projects/{project_id}/tts")
+def get_tts(project_id: int, db: Session = Depends(get_db)):
+    job = (
+        db.query(Job)
+        .filter(Job.project_id == project_id, Job.step_name == "tts")
+        .order_by(Job.id.desc())
+        .first()
+    )
+    if not job:
+        raise HTTPException(404, "No TTS yet for this project")
+    return {
+        "project_id": project_id,
+        "status": job.status,
+        "error": job.error_message,
+        "tts": json.loads(job.result_json) if job.result_json else None,
+        "started_at": job.started_at,
+        "completed_at": job.completed_at,
+    }
+
+
+@app.get("/api/projects/{project_id}/tts/audio")
+def get_tts_audio(project_id: int, db: Session = Depends(get_db)):
+    """Serve the generated MP3 file."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    audio_path = (
+        Path(__file__).resolve().parent.parent
+        / "uploads" / f"project_{project_id}" / "narration.mp3"
+    )
+    if not audio_path.exists():
+        raise HTTPException(404, "No audio file yet. Generate TTS first.")
+
+    return FileResponse(audio_path, media_type="audio/mpeg", filename=f"narration-project-{project_id}.mp3")

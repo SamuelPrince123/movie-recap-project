@@ -74,4 +74,12 @@ window.api = {
       method: "PUT",
       body: JSON.stringify({ full_script }),
     }),
+  listTTSVoices: () => apiRequest("/api/tts/voices"),
+  generateTTS: (id, voice, rate, pitch) =>
+    apiRequest(`/api/projects/${id}/tts`, {
+      method: "POST",
+      body: JSON.stringify({ voice, rate, pitch }),
+    }),
+  getTTS: (id) => apiRequest(`/api/projects/${id}/tts`),
+  ttsAudioUrl: (id) => `${API_BASE}/api/projects/${id}/tts/audio?t=${Date.now()}`,
 };
