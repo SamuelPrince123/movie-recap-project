@@ -951,3 +951,88 @@ def download_final(project_id: int, db: Session = Depends(get_db)):
     if not path.exists():
         raise HTTPException(404, "No final video yet. Run the worker first.")
     return FileResponse(path, media_type="video/mp4", filename=f"final-project-{project_id}.mp4")
+
+
+# ---------- Settings / usage summary ----------
+
+@app.get("/api/settings/summary")
+def settings_summary(db: Session = Depends(get_db)):
+    """Return API configuration status, daily usage, and storage stats."""
+    today = date.today()
+    tomorrow = date.fromordinal(today.toordinal() + 1)
+
+    gemini_today = (
+        db.query(func.count(Job.id))
+        .filter(Job.step_name.in_(["gemini_analysis", "comparison", "storyline", "script"]))
+        .filter(func.date(Job.started_at) == today.isoformat())
+        .scalar()
+        or 0
+    )
+
+    # Storage usage
+    uploads_root = Path(__file__).resolve().parent.parent / "uploads"
+    project_folders = []
+    total_bytes = 0
+    if uploads_root.exists():
+        for p in sorted(uploads_root.iterdir()):
+            if not p.is_dir():
+                continue
+            folder_bytes = sum(f.stat().st_size for f in p.iterdir() if f.is_file())
+            folder_files = [f.name for f in p.iterdir() if f.is_file()]
+            total_bytes += folder_bytes
+            project_folders.append({
+                "project_folder": p.name,
+                "size_bytes": folder_bytes,
+                "files": folder_files,
+            })
+
+    # Count projects by status
+    total_projects = db.query(func.count(Project.id)).scalar() or 0
+
+    # Recent jobs (last 10)
+    recent_jobs = (
+        db.query(Job)
+        .order_by(Job.id.desc())
+        .limit(10)
+        .all()
+    )
+    recent = [
+        {
+            "job_id": j.id,
+            "project_id": j.project_id,
+            "step": j.step_name,
+            "status": j.status,
+            "started_at": j.started_at.isoformat() if j.started_at else None,
+            "completed_at": j.completed_at.isoformat() if j.completed_at else None,
+            "error": j.error_message,
+        }
+        for j in recent_jobs
+    ]
+
+    return {
+        "version": "1.2.0",
+        "api_status": {
+            "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
+            "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
+            "tmdb_configured": bool(os.getenv("TMDB_API_KEY", "").strip()),
+            "omdb_configured": bool(os.getenv("OMDB_API_KEY", "").strip()),
+            "edge_tts_available": EDGE_TTS_AVAILABLE,
+        },
+        "usage_today": {
+            "date": today.isoformat(),
+            "gemini_calls": gemini_today,
+            "gemini_limit": int(os.getenv("MAX_GEMINI_CALLS_PER_DAY", "20")),
+            "gemini_remaining": max(
+                0,
+                int(os.getenv("MAX_GEMINI_CALLS_PER_DAY", "20")) - gemini_today,
+            ),
+        },
+        "storage": {
+            "total_bytes": total_bytes,
+            "project_folders": project_folders,
+        },
+        "projects": {
+            "total": total_projects,
+        },
+        "recent_jobs": recent,
+    }

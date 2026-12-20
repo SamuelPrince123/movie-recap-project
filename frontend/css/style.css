@@ -178,3 +178,20 @@ select + .field-label { margin-top: 1rem; }
   font-weight: 600;
 }
 .button-like:hover { background: #2563eb; }
+
+/* Settings page jobs table */
+.jobs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+.jobs-table th, .jobs-table td {
+  text-align: left;
+  padding: .4rem .5rem;
+  border-bottom: 1px solid #334155;
+}
+.jobs-table th {
+  color: #93c5fd;
+  font-weight: 600;
+  font-size: .85rem;
+}

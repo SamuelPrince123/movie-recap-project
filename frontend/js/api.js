@@ -16,7 +16,6 @@ async function apiRequest(path, options = {}) {
       } catch (_) {}
       throw new Error(detail);
     }
-    // 204 No Content returns nothing
     if (res.status === 204) return null;
     return await res.json();
   } catch (e) {
@@ -87,4 +86,5 @@ window.api = {
   triggerVideoExport: (id) => apiRequest(`/api/projects/${id}/video`, { method: "POST" }),
   getVideoStatus: (id) => apiRequest(`/api/projects/${id}/video`),
   finalVideoUrl: (id) => `${API_BASE}/api/projects/${id}/download/final?t=${Date.now()}`,
+  settingsSummary: () => apiRequest("/api/settings/summary"),
 };
