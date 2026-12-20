@@ -16,6 +16,8 @@ async function apiRequest(path, options = {}) {
       } catch (_) {}
       throw new Error(detail);
     }
+    // 204 No Content returns nothing
+    if (res.status === 204) return null;
     return await res.json();
   } catch (e) {
     throw new Error(e.message || "Network error");
@@ -82,4 +84,7 @@ window.api = {
     }),
   getTTS: (id) => apiRequest(`/api/projects/${id}/tts`),
   ttsAudioUrl: (id) => `${API_BASE}/api/projects/${id}/tts/audio?t=${Date.now()}`,
+  triggerVideoExport: (id) => apiRequest(`/api/projects/${id}/video`, { method: "POST" }),
+  getVideoStatus: (id) => apiRequest(`/api/projects/${id}/video`),
+  finalVideoUrl: (id) => `${API_BASE}/api/projects/${id}/download/final?t=${Date.now()}`,
 };

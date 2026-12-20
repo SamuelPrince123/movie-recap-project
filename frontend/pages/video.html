@@ -14,6 +14,8 @@
       <a href="upload.html">Upload</a>
       <a href="analysis.html">Analysis</a>
       <a href="research.html">Research</a>
+      <a href="comparison.html">Comparison</a>
+      <a href="storyline.html">Storyline</a>
       <a href="script.html">Script</a>
       <a href="tts.html">TTS</a>
       <a href="video.html">Video</a>
@@ -23,10 +25,46 @@
   </header>
 
   <main class="container">
-    <h2>Video</h2>
-    <p class="muted">This section is under construction. Functionality will be added in later phases.</p>
+    <h2>Video Processing</h2>
+    <div id="status-banner" class="banner">Loading…</div>
+
+    <section class="card">
+      <h3>1. Choose a project</h3>
+      <select id="project-select">
+        <option value="">— select a project —</option>
+      </select>
+      <p id="project-status" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h3>2. Queue for export</h3>
+      <p class="muted">
+        The local worker must be running on your computer (Terminal C:
+        <code>python local-processor/worker.py</code>). It polls every 5 seconds.
+      </p>
+      <button id="queue-btn" disabled>Queue for export</button>
+      <p id="queue-msg" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h3>3. Status</h3>
+      <p><strong>Job status:</strong> <span id="job-status" class="muted">—</span></p>
+      <p id="job-details" class="muted"></p>
+    </section>
+
+    <section id="results-section" style="display:none;">
+      <section class="card">
+        <h3>Final video</h3>
+        <p id="video-meta" class="muted"></p>
+        <video id="video-player" controls style="width:100%; margin-top:.75rem; border-radius:.35rem;"></video>
+        <div class="button-row">
+          <a id="download-link" class="button-like" download>Download MP4</a>
+        </div>
+      </section>
+    </section>
   </main>
 
-  <script src="../js/app.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/video.js"></script>
 </body>
 </html>
