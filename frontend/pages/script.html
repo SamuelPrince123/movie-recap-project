@@ -14,6 +14,8 @@
       <a href="upload.html">Upload</a>
       <a href="analysis.html">Analysis</a>
       <a href="research.html">Research</a>
+      <a href="comparison.html">Comparison</a>
+      <a href="storyline.html">Storyline</a>
       <a href="script.html">Script</a>
       <a href="tts.html">TTS</a>
       <a href="video.html">Video</a>
@@ -23,10 +25,54 @@
   </header>
 
   <main class="container">
-    <h2>Script</h2>
-    <p class="muted">This section is under construction. Functionality will be added in later phases.</p>
+    <h2>Script Generator</h2>
+    <div id="status-banner" class="banner">Loading…</div>
+
+    <section class="card">
+      <h3>1. Choose a project</h3>
+      <select id="project-select">
+        <option value="">— select a project —</option>
+      </select>
+      <p id="project-status" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h3>2. Generate / regenerate</h3>
+      <p class="muted">Uses 1 Gemini call. Generates a fresh narration from the storyline.</p>
+      <button id="generate-btn" disabled>Generate script</button>
+      <button id="regenerate-btn" disabled>Regenerate (1 Gemini call)</button>
+      <p id="generate-msg" class="muted"></p>
+    </section>
+
+    <section id="results-section" style="display:none;">
+
+      <section class="card">
+        <h3>Full narration script <span class="muted" id="duration-estimate"></span></h3>
+        <p class="muted">Edit the text below to improve the narration. Click "Save edits" so TTS will use your version.</p>
+        <textarea id="full-script" class="script-textarea" rows="18"></textarea>
+        <div class="button-row">
+          <button id="save-btn">Save edits</button>
+          <button id="copy-btn">Copy</button>
+          <button id="download-btn">Download .txt</button>
+        </div>
+        <p id="save-msg" class="muted"></p>
+      </section>
+
+      <section class="card">
+        <h3>Sections (reference)</h3>
+        <p class="muted">These are the AI's original sections. Manual edits above may not match them — that's OK, only the full script above matters for TTS.</p>
+        <div id="sections-list"></div>
+      </section>
+
+      <section class="card">
+        <h3>Source notes</h3>
+        <ul id="source-notes-list"></ul>
+      </section>
+
+    </section>
   </main>
 
-  <script src="../js/app.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/script.js"></script>
 </body>
 </html>

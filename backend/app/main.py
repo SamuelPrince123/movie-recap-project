@@ -543,3 +543,27 @@ def get_script(project_id: int, db: Session = Depends(get_db)):
         "started_at": job.started_at,
         "completed_at": job.completed_at,
     }
+
+
+@app.put("/api/projects/{project_id}/script")
+def update_script(project_id: int, payload: dict, db: Session = Depends(get_db)):
+    """Overwrite the full_script text of the latest script job (user edits)."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    new_text = (payload.get("full_script") or "").strip()
+    if not new_text:
+        raise HTTPException(400, "full_script is required and cannot be empty")
+
+    job = _latest_completed_job(db, project_id, "script")
+    if not job or not job.result_json:
+        raise HTTPException(400, "No completed script yet. Generate one first.")
+
+    data = json.loads(job.result_json)
+    data["full_script"] = new_text
+    job.result_json = json.dumps(data)
+    project.updated_at = datetime.utcnow()
+    db.commit()
+
+    return {"project_id": project_id, "status": "updated"}

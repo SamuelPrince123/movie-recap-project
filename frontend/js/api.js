@@ -26,7 +26,6 @@ function uploadClipWithProgress(projectId, file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API_BASE}/api/projects/${projectId}/upload`, true);
-
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable && onProgress) {
         onProgress(Math.round((e.loaded / e.total) * 100));
@@ -68,4 +67,11 @@ window.api = {
   getComparison: (id) => apiRequest(`/api/projects/${id}/comparison`),
   buildStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`, { method: "POST" }),
   getStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`),
+  generateScript: (id) => apiRequest(`/api/projects/${id}/script`, { method: "POST" }),
+  getScript: (id) => apiRequest(`/api/projects/${id}/script`),
+  updateScript: (id, full_script) =>
+    apiRequest(`/api/projects/${id}/script`, {
+      method: "PUT",
+      body: JSON.stringify({ full_script }),
+    }),
 };

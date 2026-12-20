@@ -1,0 +1,168 @@
+// Script page logic
+const banner = document.getElementById("status-banner");
+const projectSelect = document.getElementById("project-select");
+const projectStatus = document.getElementById("project-status");
+const generateBtn = document.getElementById("generate-btn");
+const regenerateBtn = document.getElementById("regenerate-btn");
+const generateMsg = document.getElementById("generate-msg");
+const resultsSection = document.getElementById("results-section");
+const fullScriptBox = document.getElementById("full-script");
+const durationEl = document.getElementById("duration-estimate");
+const saveBtn = document.getElementById("save-btn");
+const copyBtn = document.getElementById("copy-btn");
+const downloadBtn = document.getElementById("download-btn");
+const saveMsg = document.getElementById("save-msg");
+
+let currentProjectId = null;
+
+function formatDuration(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}m ${s}s`;
+}
+
+function renderSections(sections) {
+  const el = document.getElementById("sections-list");
+  el.innerHTML = "";
+  (sections || []).forEach((s) => {
+    const div = document.createElement("div");
+    div.className = "mini-card";
+    div.innerHTML = `
+      <div><strong>${s.order}. ${s.heading}</strong> <span class="muted">(~${s.approx_duration_seconds}s)</span></div>
+      <div>${s.narration}</div>
+    `;
+    el.appendChild(div);
+  });
+}
+
+function showScript(script) {
+  resultsSection.style.display = "block";
+  fullScriptBox.value = script.full_script || "";
+  durationEl.textContent = script.estimated_total_duration_seconds
+    ? `— estimated ~${formatDuration(script.estimated_total_duration_seconds)}`
+    : "";
+  renderSections(script.sections);
+
+  const notesEl = document.getElementById("source-notes-list");
+  notesEl.innerHTML = "";
+  (script.source_notes || []).forEach((n) => {
+    const li = document.createElement("li");
+    li.textContent = n;
+    notesEl.appendChild(li);
+  });
+  if (!script.source_notes || script.source_notes.length === 0) {
+    notesEl.innerHTML = '<li class="muted">None.</li>';
+  }
+  saveMsg.textContent = "";
+}
+
+async function loadProjects() {
+  try {
+    const list = await window.api.listProjects();
+    projectSelect.innerHTML = '<option value="">— select a project —</option>';
+    list.forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `#${p.id} — ${p.movie_title} (${p.status})`;
+      projectSelect.appendChild(opt);
+    });
+    banner.textContent = "✅ Backend online.";
+    banner.className = "banner banner-ok";
+  } catch (e) {
+    banner.textContent = `⚠️ Backend offline: ${e.message}`;
+    banner.className = "banner banner-error";
+  }
+}
+
+async function loadScript(projectId) {
+  try {
+    const res = await window.api.getScript(projectId);
+    if (res.script) {
+      showScript(res.script);
+      generateMsg.textContent = `✅ Loaded saved script (status: ${res.status})`;
+    } else {
+      resultsSection.style.display = "none";
+      generateMsg.textContent = res.error ? `⚠️ Previous run failed: ${res.error}` : "";
+    }
+  } catch (e) {
+    resultsSection.style.display = "none";
+    generateMsg.textContent = "";
+  }
+}
+
+projectSelect.addEventListener("change", () => {
+  currentProjectId = projectSelect.value || null;
+  generateBtn.disabled = !currentProjectId;
+  regenerateBtn.disabled = !currentProjectId;
+  if (currentProjectId) {
+    projectStatus.textContent = `Project #${currentProjectId} selected.`;
+    loadScript(currentProjectId);
+  } else {
+    projectStatus.textContent = "";
+    resultsSection.style.display = "none";
+  }
+});
+
+generateBtn.addEventListener("click", async () => {
+  if (!currentProjectId) return;
+  generateBtn.disabled = true;
+  regenerateBtn.disabled = true;
+  generateMsg.textContent = "Generating script… 20–60 seconds. Uses 1 Gemini call.";
+  resultsSection.style.display = "none";
+
+  try {
+    const res = await window.api.generateScript(currentProjectId);
+    generateMsg.textContent = `✅ Script generated.`;
+    showScript(res.script);
+  } catch (e) {
+    generateMsg.textContent = `❌ ${e.message}`;
+  } finally {
+    generateBtn.disabled = false;
+    regenerateBtn.disabled = false;
+  }
+});
+
+regenerateBtn.addEventListener("click", () => {
+  generateBtn.click();
+});
+
+saveBtn.addEventListener("click", async () => {
+  if (!currentProjectId) return;
+  const newText = fullScriptBox.value.trim();
+  if (!newText) {
+    saveMsg.textContent = "❌ Script cannot be empty.";
+    return;
+  }
+  saveBtn.disabled = true;
+  saveMsg.textContent = "Saving…";
+  try {
+    await window.api.updateScript(currentProjectId, newText);
+    saveMsg.textContent = "✅ Edits saved. TTS will use this version.";
+  } catch (e) {
+    saveMsg.textContent = `❌ ${e.message}`;
+  } finally {
+    saveBtn.disabled = false;
+  }
+});
+
+copyBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(fullScriptBox.value);
+    saveMsg.textContent = "✅ Copied to clipboard.";
+  } catch (e) {
+    saveMsg.textContent = "❌ Copy failed — select the text and use Ctrl+C manually.";
+  }
+});
+
+downloadBtn.addEventListener("click", () => {
+  const blob = new Blob([fullScriptBox.value], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `recap-script-project-${currentProjectId}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  saveMsg.textContent = "✅ Downloaded.";
+});
+
+loadProjects();
