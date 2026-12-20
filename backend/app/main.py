@@ -15,12 +15,13 @@ from backend.app.database import Job, Project, get_db, init_db
 from backend.app.gemini_analysis import analyze_video
 from backend.app.research import research_movie
 from backend.app.schemas import ProjectCreate, ProjectOut
+from backend.app.script_generator import generate_script
 from backend.app.storyline import build_storyline
 from backend.app.uploads import list_project_files, save_upload
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-app = FastAPI(title="Movie Recap Studio API", version="0.8.0")
+app = FastAPI(title="Movie Recap Studio API", version="0.9.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -42,7 +43,7 @@ def root():
 def health():
     return {
         "status": "ok",
-        "version": "0.8.0",
+        "version": "0.9.0",
         "gemini_configured": bool(os.getenv("GEMINI_API_KEY", "").strip()),
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
         "tmdb_configured": bool(os.getenv("TMDB_API_KEY", "").strip()),
@@ -127,7 +128,7 @@ def _daily_gemini_call_count(db: Session) -> int:
     today = date.today()
     return (
         db.query(func.count(Job.id))
-        .filter(Job.step_name.in_(["gemini_analysis", "comparison", "storyline"]))
+        .filter(Job.step_name.in_(["gemini_analysis", "comparison", "storyline", "script"]))
         .filter(func.date(Job.started_at) == today.isoformat())
         .scalar()
         or 0
@@ -380,7 +381,6 @@ def get_comparison(project_id: int, db: Session = Depends(get_db)):
 
 @app.post("/api/projects/{project_id}/storyline")
 def storyline_project(project_id: int, db: Session = Depends(get_db)):
-    """Build the complete chronological storyline."""
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -461,6 +461,85 @@ def get_storyline(project_id: int, db: Session = Depends(get_db)):
         "status": job.status,
         "error": job.error_message,
         "storyline": json.loads(job.result_json) if job.result_json else None,
+        "started_at": job.started_at,
+        "completed_at": job.completed_at,
+    }
+
+
+@app.post("/api/projects/{project_id}/script")
+def script_project(project_id: int, db: Session = Depends(get_db)):
+    """Generate a YouTube movie-recap narration script from the storyline."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+
+    storyline_job = _latest_completed_job(db, project_id, "storyline")
+    if not storyline_job or not storyline_job.result_json:
+        raise HTTPException(400, "No completed storyline. Build storyline first.")
+
+    max_calls = int(os.getenv("MAX_GEMINI_CALLS_PER_DAY", "20"))
+    used = _daily_gemini_call_count(db)
+    if used >= max_calls:
+        raise HTTPException(
+            429,
+            f"Daily Gemini API limit reached ({used}/{max_calls}). Try again tomorrow.",
+        )
+
+    storyline = json.loads(storyline_job.result_json)
+
+    job = Job(
+        project_id=project_id,
+        step_name="script",
+        status="processing",
+        started_at=datetime.utcnow(),
+    )
+    db.add(job)
+    project.status = "scripting"
+    project.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(job)
+
+    try:
+        script = generate_script(storyline)
+    except Exception as e:
+        job.status = "failed"
+        job.error_message = str(e)
+        job.completed_at = datetime.utcnow()
+        project.status = "failed"
+        project.error_message = str(e)
+        project.updated_at = datetime.utcnow()
+        db.commit()
+        msg = str(e)
+        if "429" in msg or "quota" in msg.lower() or "rate limit" in msg.lower():
+            raise HTTPException(429, "Your Gemini API usage limit has been reached.")
+        raise HTTPException(500, f"Script failed: {msg}")
+
+    job.status = "completed"
+    job.result_json = json.dumps(script)
+    job.completed_at = datetime.utcnow()
+    project.status = "script_ready"
+    project.error_message = None
+    project.updated_at = datetime.utcnow()
+    db.commit()
+
+    return {"project_id": project_id, "status": "script_ready", "script": script}
+
+
+@app.get("/api/projects/{project_id}/script")
+def get_script(project_id: int, db: Session = Depends(get_db)):
+    job = (
+        db.query(Job)
+        .filter(Job.project_id == project_id, Job.step_name == "script")
+        .order_by(Job.id.desc())
+        .first()
+    )
+    if not job:
+        raise HTTPException(404, "No script yet for this project")
+    return {
+        "project_id": project_id,
+        "status": job.status,
+        "error": job.error_message,
+        "script": json.loads(job.result_json) if job.result_json else None,
         "started_at": job.started_at,
         "completed_at": job.completed_at,
     }
