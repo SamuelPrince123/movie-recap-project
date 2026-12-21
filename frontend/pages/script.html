@@ -40,6 +40,17 @@
     <section class="card">
       <h3>2. Generate / regenerate</h3>
       <p class="muted">Uses 1 Gemini call. Generates a fresh narration from the storyline.</p>
+
+      <label class="field-label" for="script-mode">Script mode</label>
+      <select id="script-mode">
+        <option value="full_movie">Full movie recap (narration covers the whole movie — may drift from the clip)</option>
+        <option value="clip_synced">Clip-synced recap (narration timed to match the uploaded clip)</option>
+      </select>
+      <p class="muted" id="mode-hint" style="margin-top:.25rem;">
+        Full movie: covers the complete story from the verified storyline.
+        Clip-synced: each section corresponds to a clip scene so audio matches what's on screen.
+      </p>
+
       <button id="generate-btn" disabled>Generate script</button>
       <button id="regenerate-btn" disabled>Regenerate (1 Gemini call)</button>
       <p id="generate-msg" class="muted"></p>

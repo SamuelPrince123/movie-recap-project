@@ -588,7 +588,7 @@ def get_storyline(project_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/projects/{project_id}/script")
-def script_project(project_id: int, db: Session = Depends(get_db)):
+def script_project(project_id: int, mode: str = "full_movie", db: Session = Depends(get_db)):
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -596,6 +596,20 @@ def script_project(project_id: int, db: Session = Depends(get_db)):
     storyline_job = _latest_completed_job(db, project_id, "storyline")
     if not storyline_job or not storyline_job.result_json:
         raise HTTPException(400, "No completed storyline. Build storyline first.")
+
+    if mode not in ("full_movie", "clip_synced"):
+        raise HTTPException(400, f"Unknown mode '{mode}'. Use 'full_movie' or 'clip_synced'.")
+
+    analysis = None
+    if mode == "clip_synced":
+        analysis_job = _latest_completed_job(db, project_id, "gemini_analysis")
+        if not analysis_job or not analysis_job.result_json:
+            raise HTTPException(
+                400,
+                "clip_synced mode requires a completed Gemini clip analysis. "
+                "Run analysis first, or use mode=full_movie.",
+            )
+        analysis = json.loads(analysis_job.result_json)
 
     max_calls = int(os.getenv("MAX_GEMINI_CALLS_PER_DAY", "20"))
     used = _daily_gemini_call_count(db)
@@ -620,7 +634,10 @@ def script_project(project_id: int, db: Session = Depends(get_db)):
     db.refresh(job)
 
     try:
-        script = generate_script(storyline)
+        if mode == "clip_synced":
+            script = generate_script(storyline, analysis=analysis, mode="clip_synced")
+        else:
+            script = generate_script(storyline, mode="full_movie")
     except Exception as e:
         job.status = "failed"
         job.error_message = str(e)
@@ -637,6 +654,8 @@ def script_project(project_id: int, db: Session = Depends(get_db)):
         raise HTTPException(500, f"Script failed: {msg}")
 
     job.status = "completed"
+    if isinstance(script, dict):
+        script["mode"] = mode
     job.result_json = json.dumps(script)
     job.completed_at = datetime.utcnow()
     project.status = "script_ready"

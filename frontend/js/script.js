@@ -12,6 +12,7 @@ const saveBtn = document.getElementById("save-btn");
 const copyBtn = document.getElementById("copy-btn");
 const downloadBtn = document.getElementById("download-btn");
 const saveMsg = document.getElementById("save-msg");
+const modeSelect = document.getElementById("script-mode");
 
 let currentProjectId = null;
 
@@ -54,6 +55,15 @@ function showScript(script) {
     notesEl.innerHTML = '<li class="muted">None.</li>';
   }
   saveMsg.textContent = "";
+  // Show which mode the loaded script was generated in
+  if (script.mode) {
+    const modeTag = script.mode === "clip_synced" ? "clip-synced" : "full-movie";
+    if (modeSelect) {
+      // Reflect saved mode in the dropdown too
+      modeSelect.value = script.mode;
+    }
+    generateMsg.textContent = (generateMsg.textContent || "") + ` (saved mode: ${modeTag})`;
+  }
 }
 
 async function loadProjects() {
@@ -110,9 +120,13 @@ generateBtn.addEventListener("click", async () => {
   generateMsg.textContent = "Generating script… 20–60 seconds. Uses 1 Gemini call.";
   resultsSection.style.display = "none";
 
+  const chosenMode = modeSelect ? modeSelect.value : "full_movie";
+  const modeLabel = chosenMode === "clip_synced" ? "clip-synced" : "full-movie";
+  generateMsg.textContent = `Generating ${modeLabel} script… 20–60 seconds. Uses 1 Gemini call.`;
   try {
-    const res = await window.api.generateScript(currentProjectId);
-    generateMsg.textContent = `✅ Script generated.`;
+    const res = await window.api.generateScript(currentProjectId, chosenMode);
+    const usedMode = (res.script && res.script.mode) || chosenMode;
+    generateMsg.textContent = `✅ ${usedMode === "clip_synced" ? "Clip-synced" : "Full-movie"} script generated.`;
     showScript(res.script);
   } catch (e) {
     generateMsg.textContent = `❌ ${e.message}`;

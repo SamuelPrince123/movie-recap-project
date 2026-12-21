@@ -68,7 +68,7 @@ window.api = {
   getComparison: (id) => apiRequest(`/api/projects/${id}/comparison`),
   buildStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`, { method: "POST" }),
   getStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`),
-  generateScript: (id) => apiRequest(`/api/projects/${id}/script`, { method: "POST" }),
+  generateScript: (id, mode = "full_movie") => apiRequest(`/api/projects/${id}/script?mode=${encodeURIComponent(mode)}`, { method: "POST" }),
   getScript: (id) => apiRequest(`/api/projects/${id}/script`),
   updateScript: (id, full_script) =>
     apiRequest(`/api/projects/${id}/script`, {
