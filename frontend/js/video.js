@@ -17,6 +17,8 @@ const ytUploaderLink = document.getElementById("yt-uploader-link");
 const ytCopyTitle = document.getElementById("yt-copy-title");
 const ytCopyDesc = document.getElementById("yt-copy-desc");
 const ytCopyMsg = document.getElementById("yt-copy-msg");
+const publishBtn = document.getElementById("publish-btn");
+const publishMsg = document.getElementById("publish-msg");
 
 let currentProjectId = null;
 let pollTimer = null;
@@ -166,6 +168,25 @@ ytCopyTitle.addEventListener("click", () => {
 
 ytCopyDesc.addEventListener("click", () => {
   copyToClipboard(ytDesc.value, ytCopyMsg);
+});
+
+// ---------- Publish to cloud button ----------
+
+publishBtn.addEventListener("click", async () => {
+  publishBtn.disabled = true;
+  publishMsg.textContent = "Publishing… running git push (takes ~10–30 seconds). Please wait.";
+  publishMsg.style.color = "";
+
+  try {
+    const res = await window.api.publishManifest();
+    publishMsg.textContent = `✅ ${res.message} (${res.manifest_count} video(s) in manifest).`;
+    publishMsg.style.color = "#4cd6a0";
+  } catch (e) {
+    publishMsg.textContent = `❌ ${e.message || e}`;
+    publishMsg.style.color = "#ff7b7b";
+  } finally {
+    publishBtn.disabled = false;
+  }
 });
 
 loadProjects();

@@ -55,6 +55,16 @@
 
     <section id="results-section" style="display:none;">
       <section class="card">
+        <h3>📤 Publish to cloud</h3>
+        <p class="muted">
+          Makes this video visible in the Upload Desk (on mobile and desktop) so you can upload it to YouTube.
+          Runs the manifest refresh + git push automatically — no terminal needed.
+        </p>
+        <button id="publish-btn">Publish to cloud</button>
+        <p id="publish-msg" class="muted"></p>
+      </section>
+
+      <section class="card">
         <h3>Final video</h3>
         <p id="video-meta" class="muted"></p>
         <video id="video-player" controls style="width:100%; margin-top:.75rem; border-radius:.35rem;"></video>

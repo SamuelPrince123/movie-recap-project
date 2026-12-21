@@ -1,4 +1,5 @@
 import json
+import subprocess
 import os
 from datetime import datetime, date
 from pathlib import Path
@@ -1265,4 +1266,69 @@ def manifest_refresh(db: Session = Depends(get_db)):
             {"project_id": v["project_id"], "title": v["title"]}
             for v in manifest["videos"]
         ],
+    }
+
+
+# ---------- One-click manifest publish (refresh + git push) ----------
+
+@app.post("/api/manifest/publish")
+def manifest_publish(db: Session = Depends(get_db)):
+    """Refresh manifest + git add/commit/push in one call.
+
+    This is what the 'Publish to cloud' button on the Video page calls.
+    It makes mobile see the new video without needing the terminal.
+    """
+    try:
+        manifest = _rebuild_manifest(db)
+    except Exception as e:
+        raise HTTPException(500, f"Manifest rebuild failed: {e}")
+
+    project_root = Path(__file__).resolve().parent.parent.parent
+
+    def _run(cmd, timeout=60):
+        return subprocess.run(
+            cmd,
+            cwd=str(project_root),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+
+    # 1. Stage the manifest
+    r = _run(["git", "add", "frontend/manifest.json"])
+    if r.returncode != 0:
+        raise HTTPException(500, f"git add failed: {r.stderr.strip() or r.stdout.strip()}")
+
+    # 2. Check if there are staged changes
+    diff = _run(["git", "diff", "--cached", "--quiet", "frontend/manifest.json"])
+    has_changes = diff.returncode != 0
+    committed = False
+
+    if has_changes:
+        r = _run(["git", "commit", "-m", "Update manifest"])
+        if r.returncode != 0:
+            raise HTTPException(
+                500,
+                f"git commit failed: {r.stderr.strip() or r.stdout.strip()}",
+            )
+        committed = True
+
+    # 3. Push (even if no new commit — might have unpushed changes from earlier)
+    r = _run(["git", "push"], timeout=120)
+    if r.returncode != 0:
+        raise HTTPException(
+            500,
+            f"git push failed: {r.stderr.strip() or r.stdout.strip()}",
+        )
+
+    return {
+        "status": "published",
+        "manifest_count": manifest["count"],
+        "generated_at": manifest["generated_at"],
+        "committed": committed,
+        "message": (
+            "Manifest updated + pushed to GitHub. Mobile will see it in 1-2 minutes."
+            if committed
+            else "Manifest already up to date. No new commit needed (push ran anyway)."
+        ),
     }

@@ -88,4 +88,5 @@ window.api = {
   finalVideoUrl: (id) => `${API_BASE}/api/projects/${id}/download/final?t=${Date.now()}`,
   settingsSummary: () => apiRequest("/api/settings/summary"),
   getYoutubeMetadata: (id) => apiRequest(`/api/projects/${id}/youtube-metadata`),
+  publishManifest: () => apiRequest("/api/manifest/publish", { method: "POST" }),
 };
