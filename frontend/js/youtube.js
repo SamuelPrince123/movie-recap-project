@@ -46,9 +46,14 @@ async function getFFmpeg() {
     ]);
     const ffmpeg = new FFmpeg();
     const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+    // Browsers refuse to construct a Web Worker from a cross-origin URL, so the
+    // worker script is hosted on our own origin (frontend/js/ffmpeg/) and passed
+    // via classWorkerURL. coreURL/wasmURL are loaded through blob URLs (allowed).
+    const classWorkerURL = new URL("../js/ffmpeg/worker.js", location.href).href;
     await ffmpeg.load({
       coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
       wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+      classWorkerURL,
     });
     _ffmpegInstance = ffmpeg;
     _ffmpegLoading = null;
@@ -668,12 +673,12 @@ function setSt(it, t, pct) {
   const s = it.el.querySelector(".sw");
   s.classList.remove("ud-hide");
   $i(it, ".st").textContent = t;
-  if (pct != null) $i(it, ".bar i").style.width = pct + "%";
+  if (pct != null) $i(it, ".ud-bar i").style.width = pct + "%";
 }
 
 function prog(it, done, total, t0, base) {
   const p = Math.min(100, (done / total) * 100);
-  $i(it, ".bar i").style.width = p + "%";
+  $i(it, ".ud-bar i").style.width = p + "%";
   $i(it, ".pb").textContent = p.toFixed(1) + "% \u2022 " + fmtSize(done) + " / " + fmtSize(total);
   const sec = (Date.now() - t0) / 1000;
   if (sec > 1 && done > base) $i(it, ".sp").textContent = fmtSize((done - base) / sec) + "/s";
