@@ -35,6 +35,24 @@ def _parse_title(title):
     clean = re.sub(r"\s*\(\d{4}\)\s*", " ", title or "").strip()
     return clean, year
 
+def _year_matches(expect_year, result_date_str):
+    """True if expect_year appears in the result's date string (e.g. '2026-10-08')."""
+    if not expect_year or not result_date_str:
+        return True
+    return expect_year in str(result_date_str)
+
+
+def _wikipedia_year_ok(text, page_title, expect_year):
+    """True if the Wikipedia page appears to be about expect_year."""
+    if not expect_year:
+        return True
+    m = re.search(r"\((\d{4})", page_title or "")
+    if m:
+        return m.group(1) == expect_year
+    # No year in title — check the lead section for the expected year
+    return expect_year in (text[:500] or "")
+
+
 
 # ---------- TMDB ----------
 
@@ -67,8 +85,16 @@ def _tmdb_search_both(clean_title, year):
         movie_results = _tmdb_get("/search/movie", **movie_params).get("results", [])
         tv_results = _tmdb_get("/search/tv", **tv_params).get("results", [])
 
-        movie_exact = [r for r in movie_results if _title_matches(clean_title, r.get("title", ""))]
-        tv_exact = [r for r in tv_results if _title_matches(clean_title, r.get("name", ""))]
+        movie_exact = [
+            r for r in movie_results
+            if _title_matches(clean_title, r.get("title", ""))
+            and _year_matches(year, r.get("release_date", ""))
+        ]
+        tv_exact = [
+            r for r in tv_results
+            if _title_matches(clean_title, r.get("name", ""))
+            and _year_matches(year, r.get("first_air_date", ""))
+        ]
 
         # Prefer TV when both match (a title with a year hint usually means series)
         if tv_exact and movie_exact:
@@ -239,6 +265,8 @@ def _wikipedia_plot(clean_title, year, media_type):
                 continue
             text = _wikipedia_page_text(page_title)
             if not text:
+                continue
+            if not _wikipedia_year_ok(text, page_title, year):
                 continue
             plot = _extract_plot_section(text)
             if plot:
