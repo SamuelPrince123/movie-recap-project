@@ -391,6 +391,32 @@ function renderItem(it) {
   v.src = it.url;
   v.onloadedmetadata = () => { q(".d").textContent = fmtDur(v.duration); };
 
+  // Hidden audio element — plays music in sync with video preview
+  it.musicAudio = new Audio();
+  it.musicAudio.preload = "auto";
+  v.addEventListener("play", () => {
+    if (it.music && it.musicUrl) {
+      it.musicAudio.src = it.musicUrl;
+      it.musicAudio.volume = (it.musicVolume ?? 30) / 100;
+      it.musicAudio.loop = true;
+      try {
+        const mDur = it.musicAudio.duration || 1;
+        it.musicAudio.currentTime = (v.currentTime || 0) % mDur;
+      } catch (_) {}
+      it.musicAudio.play().catch(() => {});
+    }
+  });
+  v.addEventListener("pause", () => { try { it.musicAudio.pause(); } catch (_) {} });
+  v.addEventListener("ended", () => { try { it.musicAudio.pause(); } catch (_) {} });
+  v.addEventListener("seeked", () => {
+    if (it.music && it.musicUrl && !it.musicAudio.paused) {
+      try {
+        const mDur = it.musicAudio.duration || 1;
+        it.musicAudio.currentTime = (v.currentTime || 0) % mDur;
+      } catch (_) {}
+    }
+  });
+
   const ti = q(".ti");
   ti.value = it.title;
   q(".ct").textContent = it.title.length + "/100";
@@ -408,11 +434,14 @@ function renderItem(it) {
   q(".mvol").oninput = (e) => {
     it.musicVolume = parseInt(e.target.value, 10);
     q(".mvol-label").textContent = it.musicVolume + "%";
+    if (it.musicAudio) it.musicAudio.volume = it.musicVolume / 100;
     persistUpdate(it.id, { musicVolume: it.musicVolume });
   };
   q(".rm").onclick = () => {
     URL.revokeObjectURL(it.url);
     if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl);
+    if (it.musicUrl) URL.revokeObjectURL(it.musicUrl);
+    if (it.musicAudio) { try { it.musicAudio.pause(); } catch (_) {} }
     queue = queue.filter((x) => x !== it);
     d.remove();
     persistRemove(it.id);
@@ -498,7 +527,17 @@ function setMusic(it, f) {
   }
   it.music = f;
   it.musicVolume = it.musicVolume ?? 30;
+  if (it.musicUrl) URL.revokeObjectURL(it.musicUrl);
+  it.musicUrl = URL.createObjectURL(f);
   restoreMusicVisual(it);
+  // If the video is currently playing, start the music now
+  const vEl = it.el && it.el.querySelector("video");
+  if (vEl && !vEl.paused && it.musicAudio) {
+    it.musicAudio.src = it.musicUrl;
+    it.musicAudio.volume = it.musicVolume / 100;
+    it.musicAudio.loop = true;
+    it.musicAudio.play().catch(() => {});
+  }
   persistUpdate(it.id, {
     musicBlob: f,
     musicName: f.name,
@@ -509,6 +548,14 @@ function setMusic(it, f) {
 
 function clearMusic(it) {
   it.music = null;
+  if (it.musicUrl) {
+    URL.revokeObjectURL(it.musicUrl);
+    it.musicUrl = null;
+  }
+  if (it.musicAudio) {
+    try { it.musicAudio.pause(); } catch (_) {}
+    it.musicAudio.src = "";
+  }
   $i(it, ".mf").value = "";
   $i(it, ".music-info").classList.add("ud-hide");
   $i(it, ".mrm").classList.add("ud-hide");
@@ -518,6 +565,7 @@ function clearMusic(it) {
 
 function restoreMusicVisual(it) {
   if (!it.music) return;
+  if (!it.musicUrl) it.musicUrl = URL.createObjectURL(it.music);
   const $i2 = (s) => it.el.querySelector(s);
   $i2(".mn").textContent = it.music.name + " \u2022 " + fmtSize(it.music.size);
   $i2(".mvol").value = it.musicVolume ?? 30;
