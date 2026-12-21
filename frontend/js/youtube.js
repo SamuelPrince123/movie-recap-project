@@ -25,6 +25,12 @@ const ls = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
 };
 
+const DEFAULT_CLIENT_ID = "180214590572-fk9mgq65k0eo4tpisbt7r05vmj2drubo.apps.googleusercontent.com";
+
+function getClientId() {
+  return (ls.get("cid") || DEFAULT_CLIENT_ID || "").trim();
+}
+
 let token = null, tokExp = 0, tokenClient = null, tokWaiters = [];
 let queue = [], busy = false, uid = 0, wake = null, runMeta = null;
 
@@ -64,7 +70,7 @@ $("#tab-settings").onclick = () => showTab("settings");
 
 // ---------- Auth ----------
 
-$("#cid").value = ls.get("cid") || "";
+$("#cid").value = getClientId();
 $("#saveCid").onclick = () => {
   ls.set("cid", $("#cid").value.trim());
   initAuth();
@@ -75,7 +81,7 @@ function gsiReady() { window._gsi = true; initAuth(); }
 window.gsiReady = gsiReady;
 
 function initAuth() {
-  const id = ls.get("cid");
+  const id = getClientId();
   if (!id || !window.google || !google.accounts) return;
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id: id,
@@ -102,7 +108,7 @@ function initAuth() {
 }
 
 function signIn() {
-  if (!ls.get("cid")) {
+  if (!getClientId()) {
     toast("Add your client ID in Settings first");
     showTab("settings");
     return Promise.reject(new Error("Add your client ID in Settings first."));
@@ -802,7 +808,7 @@ async function restoreQueue() {
   refresh();
   await restoreQueue();
   loadCloudList();
-  if (!ls.get("cid")) {
+  if (!getClientId()) {
     setTimeout(() => toast("Welcome. Open Settings to add your Google client ID.", 6000), 600);
   }
 })();
