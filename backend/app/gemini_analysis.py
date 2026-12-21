@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
+from backend.app.gemini_client import generate_content, get_client
 from google.genai import types
 from pydantic import BaseModel, Field
 
@@ -70,7 +70,7 @@ def analyze_video(video_path: Path) -> dict:
     if not video_path.exists():
         raise FileNotFoundError(f"Video not found: {video_path}")
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client = get_client()
 
     # 1. Upload to Gemini's File API
     uploaded = client.files.upload(file=str(video_path))
@@ -87,8 +87,7 @@ def analyze_video(video_path: Path) -> dict:
         raise RuntimeError(f"Gemini failed to process the video: {uploaded.state}")
 
     # 3. Request structured analysis
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
+    response = generate_content(
         contents=[uploaded, ANALYSIS_PROMPT],
         config=types.GenerateContentConfig(
             response_mime_type="application/json",

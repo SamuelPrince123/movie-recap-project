@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
+from backend.app.gemini_client import generate_content, get_client
 from google.genai import types
 from pydantic import BaseModel, Field
 
@@ -99,11 +99,10 @@ def generate_script(storyline: dict) -> dict:
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is not set in backend/.env")
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client = get_client()
     context = _format_storyline_for_prompt(storyline)
 
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
+    response = generate_content(
         contents=f"{context}\n\n{SCRIPT_PROMPT}",
         config=types.GenerateContentConfig(
             response_mime_type="application/json",

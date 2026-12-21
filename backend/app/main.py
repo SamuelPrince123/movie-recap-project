@@ -216,6 +216,8 @@ def analyze_project(project_id: int, db: Session = Depends(get_db)):
         project.updated_at = datetime.utcnow()
         db.commit()
         msg = str(e)
+        if "503" in msg or "unavailable" in msg.lower():
+            raise HTTPException(503, "Gemini is temporarily overloaded. Please try again in a minute.")
         if "429" in msg or "quota" in msg.lower() or "rate limit" in msg.lower():
             raise HTTPException(
                 429,
@@ -364,6 +366,8 @@ def compare_project(project_id: int, db: Session = Depends(get_db)):
         project.updated_at = datetime.utcnow()
         db.commit()
         msg = str(e)
+        if "503" in msg or "unavailable" in msg.lower():
+            raise HTTPException(503, "Gemini is temporarily overloaded. Please try again in a minute.")
         if "429" in msg or "quota" in msg.lower() or "rate limit" in msg.lower():
             raise HTTPException(429, "Your Gemini API usage limit has been reached.")
         raise HTTPException(500, f"Comparison failed: {msg}")
@@ -451,6 +455,8 @@ def storyline_project(project_id: int, db: Session = Depends(get_db)):
         project.updated_at = datetime.utcnow()
         db.commit()
         msg = str(e)
+        if "503" in msg or "unavailable" in msg.lower():
+            raise HTTPException(503, "Gemini is temporarily overloaded. Please try again in a minute.")
         if "429" in msg or "quota" in msg.lower() or "rate limit" in msg.lower():
             raise HTTPException(429, "Your Gemini API usage limit has been reached.")
         raise HTTPException(500, f"Storyline failed: {msg}")
@@ -529,6 +535,8 @@ def script_project(project_id: int, db: Session = Depends(get_db)):
         project.updated_at = datetime.utcnow()
         db.commit()
         msg = str(e)
+        if "503" in msg or "unavailable" in msg.lower():
+            raise HTTPException(503, "Gemini is temporarily overloaded. Please try again in a minute.")
         if "429" in msg or "quota" in msg.lower() or "rate limit" in msg.lower():
             raise HTTPException(429, "Your Gemini API usage limit has been reached.")
         raise HTTPException(500, f"Script failed: {msg}")

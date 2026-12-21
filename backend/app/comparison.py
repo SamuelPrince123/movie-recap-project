@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
+from backend.app.gemini_client import generate_content, get_client
 from google.genai import types
 from pydantic import BaseModel, Field
 
@@ -108,7 +108,7 @@ def compare_sources(analysis: dict, research: dict) -> dict:
     source_a = _format_analysis_for_prompt(analysis)
     source_b = _format_research_for_prompt(research)
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client = get_client()
 
     prompt = f"""SOURCE A (clip analysis):
 {source_a}
@@ -118,8 +118,7 @@ SOURCE B (online research):
 
 {COMPARISON_PROMPT}"""
 
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
+    response = generate_content(
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
