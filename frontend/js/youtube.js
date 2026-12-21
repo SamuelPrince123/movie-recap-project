@@ -31,6 +31,75 @@ function getClientId() {
   return (ls.get("cid") || DEFAULT_CLIENT_ID || "").trim();
 }
 
+// ---------- FFmpeg.wasm (lazy-loaded, only when music is used) ----------
+
+let _ffmpegInstance = null;
+let _ffmpegLoading = null;
+
+async function getFFmpeg() {
+  if (_ffmpegInstance) return _ffmpegInstance;
+  if (_ffmpegLoading) return _ffmpegLoading;
+  _ffmpegLoading = (async () => {
+    const [{ FFmpeg }, { toBlobURL }] = await Promise.all([
+      import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/+esm"),
+      import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/+esm"),
+    ]);
+    const ffmpeg = new FFmpeg();
+    const baseURL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+    await ffmpeg.load({
+      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
+      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+    });
+    _ffmpegInstance = ffmpeg;
+    _ffmpegLoading = null;
+    return ffmpeg;
+  })();
+  return _ffmpegLoading;
+}
+
+async function mixMusicWithVideo(videoFile, musicFile, volumePercent, onProgress) {
+  const ffmpeg = await getFFmpeg();
+  const { fetchFile } = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/+esm");
+  const vol = Math.max(0, Math.min(100, volumePercent ?? 30)) / 100;
+
+  if (onProgress) onProgress("loading video…");
+  await ffmpeg.writeFile("input.mp4", await fetchFile(videoFile));
+  if (onProgress) onProgress("loading music…");
+  await ffmpeg.writeFile("music.mp3", await fetchFile(musicFile));
+
+  const progressCb = ({ progress }) => {
+    if (onProgress && typeof progress === "number") {
+      onProgress(`mixing… ${Math.min(100, Math.round(progress * 100))}%`);
+    }
+  };
+  ffmpeg.on("progress", progressCb);
+
+  try {
+    await ffmpeg.exec([
+      "-i", "input.mp4",
+      "-stream_loop", "-1", "-i", "music.mp3",
+      "-filter_complex",
+      `[0:a]volume=1.0[voice];[1:a]volume=${vol}[bgm];[voice][bgm]amix=inputs=2:duration=first:dropout_transition=0[a]`,
+      "-map", "0:v",
+      "-map", "[a]",
+      "-c:v", "copy",
+      "-c:a", "aac",
+      "-b:a", "192k",
+      "-shortest",
+      "output.mp4",
+    ]);
+    const outputData = await ffmpeg.readFile("output.mp4");
+    return new File([outputData], videoFile.name, { type: "video/mp4", lastModified: Date.now() });
+  } finally {
+    ffmpeg.off("progress", progressCb);
+    try {
+      await ffmpeg.deleteFile("input.mp4");
+      await ffmpeg.deleteFile("music.mp3");
+      await ffmpeg.deleteFile("output.mp4");
+    } catch (_) {}
+  }
+}
+
 let token = null, tokExp = 0, tokenClient = null, tokWaiters = [];
 let queue = [], busy = false, uid = 0, wake = null, runMeta = null;
 
@@ -192,6 +261,10 @@ function serializeItem(it) {
     thumbMimeType: it.thumb ? it.thumb.type : null,
     status: it.status,
     videoId: it.videoId || null,
+    musicBlob: it.music || null,
+    musicName: it.music ? it.music.name : null,
+    musicMimeType: it.music ? it.music.type : null,
+    musicVolume: it.musicVolume ?? 30,
   };
 }
 
@@ -210,6 +283,10 @@ function deserializeItem(s) {
     videoId: s.videoId || null,
     offset: 0,
     session: null,
+    music: s.musicBlob
+      ? new File([s.musicBlob], s.musicName || "music.mp3", { type: s.musicMimeType || "audio/mpeg" })
+      : null,
+    musicVolume: s.musicVolume ?? 30,
   };
 }
 
@@ -283,6 +360,21 @@ function renderItem(it) {
       <button class="ud-btn sm rm">Remove video</button>
     </div>
     <div class="ud-err e2"></div>
+    <div class="music-row" style="margin-top:10px;">
+      <div class="ud-actions">
+        <label class="ud-btn sm" style="margin:0;cursor:pointer;">
+          <span class="ml">🎵 Add background music</span>
+          <input type="file" accept="audio/*" class="ud-hide mf">
+        </label>
+        <button class="ud-btn sm mrm ud-hide">Remove music</button>
+      </div>
+      <div class="music-info ud-hide" style="margin-top:8px;">
+        <div class="ud-meta"><span class="mn"></span></div>
+        <label class="ud-label" style="margin-top:6px;">Music volume <small class="mvol-label">30%</small></label>
+        <input type="range" min="0" max="100" value="30" class="mvol" style="width:100%;">
+      </div>
+    </div>
+    <div class="ud-err em"></div>
     <div class="sw ud-hide">
       <div class="ud-stats"><span class="ud-st st"></span><span class="sp"></span><span class="pb"></span></div>
       <div class="ud-bar"><i></i></div>
@@ -311,6 +403,13 @@ function renderItem(it) {
 
   q(".tf").onchange = (e) => setThumb(it, e.target.files[0]);
   q(".trm").onclick = () => clearThumb(it);
+  q(".mf").onchange = (e) => setMusic(it, e.target.files[0]);
+  q(".mrm").onclick = () => clearMusic(it);
+  q(".mvol").oninput = (e) => {
+    it.musicVolume = parseInt(e.target.value, 10);
+    q(".mvol-label").textContent = it.musicVolume + "%";
+    persistUpdate(it.id, { musicVolume: it.musicVolume });
+  };
   q(".rm").onclick = () => {
     URL.revokeObjectURL(it.url);
     if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl);
@@ -324,6 +423,7 @@ function renderItem(it) {
   $("#list").appendChild(d);
 
   if (it.thumb) restoreThumbVisual(it);
+  if (it.music) restoreMusicVisual(it);
 }
 
 function restoreThumbVisual(it) {
@@ -383,6 +483,48 @@ function clearThumb(it) {
   $i(it, ".trm").classList.add("ud-hide");
   $i(it, ".tl").textContent = "Add thumbnail";
   persistUpdate(it.id, { thumbBlob: null, thumbName: null, thumbMimeType: null });
+}
+
+function setMusic(it, f) {
+  $i(it, ".em").textContent = "";
+  if (!f) return;
+  if (!/^audio\//.test(f.type) && !/\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(f.name)) {
+    $i(it, ".em").textContent = "Music must be an audio file (MP3, WAV, M4A, etc.).";
+    return;
+  }
+  if (f.size > 100 * 1024 * 1024) {
+    $i(it, ".em").textContent = "Music file is " + fmtSize(f.size) + ". Keep it under 100 MB.";
+    return;
+  }
+  it.music = f;
+  it.musicVolume = it.musicVolume ?? 30;
+  restoreMusicVisual(it);
+  persistUpdate(it.id, {
+    musicBlob: f,
+    musicName: f.name,
+    musicMimeType: f.type || "audio/mpeg",
+    musicVolume: it.musicVolume,
+  });
+}
+
+function clearMusic(it) {
+  it.music = null;
+  $i(it, ".mf").value = "";
+  $i(it, ".music-info").classList.add("ud-hide");
+  $i(it, ".mrm").classList.add("ud-hide");
+  $i(it, ".ml").textContent = "🎵 Add background music";
+  persistUpdate(it.id, { musicBlob: null, musicName: null, musicMimeType: null });
+}
+
+function restoreMusicVisual(it) {
+  if (!it.music) return;
+  const $i2 = (s) => it.el.querySelector(s);
+  $i2(".mn").textContent = it.music.name + " \u2022 " + fmtSize(it.music.size);
+  $i2(".mvol").value = it.musicVolume ?? 30;
+  $i2(".mvol-label").textContent = (it.musicVolume ?? 30) + "%";
+  $i2(".music-info").classList.remove("ud-hide");
+  $i2(".mrm").classList.remove("ud-hide");
+  $i2(".ml").textContent = "Replace background music";
 }
 
 function lock(on) {
@@ -523,8 +665,8 @@ function apiMsg(e, status) {
   return m || "Request failed (" + status + ")";
 }
 
-async function uploadVideo(it) {
-  const f = it.file, total = f.size, M = runMeta;
+async function uploadVideo(it, f) {
+  const total = f.size, M = runMeta;
   const parts = ["snippet", "status"];
   const body = {
     snippet: { title: it.title.trim(), description: M.desc, tags: M.tags, categoryId: M.cat },
@@ -577,9 +719,25 @@ async function process(it) {
     await ensureToken();
     let videoId = it.videoId;
     if (!videoId) {
-      const v = await uploadVideo(it);
+      let uploadFile = it.file;
+      let musicWarn = "";
+      if (it.music) {
+        setSt(it, "Mixing music (slow on mobile)…");
+        try {
+          uploadFile = await mixMusicWithVideo(it.file, it.music, it.musicVolume ?? 30, (msg) => {
+            setSt(it, "Music: " + msg);
+          });
+        } catch (e) {
+          musicWarn = "Music mixing failed: " + (e.message || e) + " ";
+          uploadFile = it.file;
+          console.warn("Music mixing failed:", e);
+        }
+      }
+      setSt(it, "Preparing upload…");
+      const v = await uploadVideo(it, uploadFile);
       videoId = v.id;
       it.videoId = videoId;
+      if (musicWarn) $i(it, ".e3").textContent = musicWarn;
       persistUpdate(it.id, { videoId });
     }
     const op = $i(it, ".op");
