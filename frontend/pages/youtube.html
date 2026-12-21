@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>YouTube Upload Desk — Movie Recap Studio</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer onload="window.gsiReady&&gsiReady()"></script>
+  <style>
+    :root {
+      --ud-panel: #1e293b;
+      --ud-ink: #e2e8f0;
+      --ud-mute: #94a3b8;
+      --ud-line: #334155;
+      --ud-acc: #3b82f6;
+    }
+    .ud-wrap { max-width: 860px; margin: 0 auto; padding: 16px 16px 60px; }
+    .ud-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--ud-line); }
+    .ud-tabs button {
+      background: none; border: 0; padding: 10px 18px; color: var(--ud-mute);
+      font-weight: 600; cursor: pointer; font-size: .95rem; border-bottom: 3px solid transparent;
+    }
+    .ud-tabs button.active { color: var(--ud-acc); border-bottom-color: var(--ud-acc); }
+    .ud-panel { background: var(--ud-panel); border: 1px solid var(--ud-line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .ud-panel h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    .ud-panel h3 { font-size: .95rem; margin: 0 0 10px; }
+    .ud-mute { color: var(--ud-mute); font-size: .88rem; }
+    .ud-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .ud-top .ud-acct { font-size: .9rem; }
+    .ud-label { display: block; font-weight: 600; font-size: .88rem; margin: 12px 0 5px; }
+    .ud-label small { font-weight: 400; color: var(--ud-mute); float: right; }
+    .ud-wrap input[type=text], .ud-wrap input[type=date], .ud-wrap select, .ud-wrap textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--ud-line);
+      border-radius: 6px; background: #0f172a; color: var(--ud-ink); font: inherit;
+    }
+    .ud-wrap textarea { resize: vertical; min-height: 110px; }
+    .ud-btn {
+      border: 1px solid var(--ud-line); background: var(--ud-panel); color: var(--ud-ink);
+      border-radius: 6px; padding: 10px 16px; cursor: pointer; font-weight: 600; font-size: .95rem;
+    }
+    .ud-btn.primary { background: var(--ud-acc); color: #fff; border-color: var(--ud-acc); width: 100%; font-size: 1.02rem; padding: 12px; }
+    .ud-btn.sm { padding: 6px 12px; font-size: .85rem; }
+    .ud-btn:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+    .ud-row { display: grid; gap: 10px; }
+    @media (min-width: 620px) { .ud-row.two { grid-template-columns: 1fr 1fr; } }
+    .ud-pick {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; border: 2px dashed var(--ud-line); border-radius: 10px;
+      padding: 22px 12px; text-align: center; cursor: pointer; min-height: 90px; margin: 0;
+    }
+    .ud-pick:hover { border-color: var(--ud-acc); }
+    .ud-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .ud-item { border-left: 4px solid var(--ud-line); }
+    .ud-item.done { border-left-color: #22c55e; }
+    .ud-item.failed { border-left-color: #ef4444; }
+    .ud-item.active { border-left-color: var(--ud-acc); }
+    .ud-thumbimg { width: 100%; max-height: 150px; object-fit: contain; border-radius: 6px; background: #000; }
+    .ud-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0; font-size: .88rem; color: var(--ud-mute); }
+    .ud-bar { height: 8px; background: #0f172a; border: 1px solid var(--ud-line); border-radius: 99px; overflow: hidden; }
+    .ud-bar i { display: block; height: 100%; width: 0; background: var(--ud-acc); transition: width .25s; }
+    .ud-item.done .ud-bar i { background: #22c55e; }
+    .ud-item.failed .ud-bar i { background: #ef4444; }
+    .ud-stats { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .86rem; margin: 6px 0 8px; }
+    .ud-st { font-weight: 600; }
+    .ud-item.done .ud-st { color: #4cd6a0; }
+    .ud-item.failed .ud-st { color: #ff7b7b; }
+    .ud-err { color: #fca5a5; font-size: .85rem; margin-top: 4px; }
+    .ud-chk { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-weight: 400; }
+    .ud-chk input { width: 20px; height: 20px; accent-color: var(--ud-acc); }
+    .ud-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .ud-hide { display: none !important; }
+    .ud-note { border-left: 3px solid #78350f; padding: 8px 12px; background: #0f172a; border-radius: 0 6px 6px 0; font-size: .88rem; margin: 10px 0; }
+    .ud-item video { width: 100%; border-radius: 6px; background: #000; max-height: 220px; }
+    .ud-cloud-list { margin-top: 8px; }
+    .ud-cloud-vid {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--ud-line); border-radius: 8px;
+      margin-bottom: 8px; background: #0f172a; flex-wrap: wrap;
+    }
+    .ud-cloud-vid .ud-cloud-info { flex: 1; min-width: 200px; }
+    .ud-cloud-vid .ud-cloud-title { font-weight: 600; margin-bottom: 2px; }
+    .ud-cloud-vid .ud-cloud-meta { font-size: .82rem; color: var(--ud-mute); }
+    #toast {
+      position: fixed; left: 12px; right: 12px; bottom: 24px; z-index: 9999; max-width: 520px;
+      margin: 0 auto; background: #0f172a; color: #e2e8f0; padding: 12px 16px;
+      border-radius: 10px; font-weight: 600; border: 1px solid #334155;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1><a href="../index.html" style="color:inherit;text-decoration:none;">🎬 Movie Recap Studio</a></h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="upload.html">Upload</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="research.html">Research</a>
+      <a href="comparison.html">Comparison</a>
+      <a href="storyline.html">Storyline</a>
+      <a href="script.html">Script</a>
+      <a href="tts.html">TTS</a>
+      <a href="video.html">Video</a>
+      <a href="youtube.html">YouTube</a>
+      <a href="storage.html">Storage</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+  </header>
+
+  <div class="ud-wrap">
+    <div class="ud-top">
+      <div>
+        <h2 style="margin:0;">YouTube Upload Desk</h2>
+        <p class="ud-mute" id="acct" style="margin:4px 0 0;">Not connected to YouTube</p>
+      </div>
+      <button class="ud-btn sm" id="signBtn">Connect</button>
+    </div>
+
+    <div class="ud-tabs">
+      <button id="tab-upload" class="active">Upload</button>
+      <button id="tab-settings">Settings</button>
+    </div>
+
+    <!-- ============ UPLOAD TAB ============ -->
+    <section id="p-upload">
+
+      <div class="ud-panel">
+        <h2>📥 Load videos from cloud</h2>
+        <p class="ud-mute">Reads the manifest published from your Studio. Works from any device — desktop, mobile, anywhere.</p>
+        <div class="ud-actions" style="margin-top:8px;">
+          <button class="ud-btn sm" id="cloudLoadBtn">Refresh list</button>
+          <span id="cloudMsg" class="ud-mute"></span>
+        </div>
+        <div id="cloudList" class="ud-cloud-list"></div>
+      </div>
+
+      <div class="ud-panel">
+        <h2>📂 Or pick videos from this device</h2>
+        <label class="ud-pick" id="vidPick">
+          <b>Choose videos</b>
+          <span class="ud-mute">Select one or many from your files</span>
+          <input type="file" id="vidFile" accept="video/*" multiple>
+        </label>
+        <div class="ud-err" id="eVid"></div>
+      </div>
+
+      <div id="list"></div>
+
+      <div class="ud-panel ud-hide" id="sumPanel">
+        <div class="ud-actions" style="justify-content:space-between;">
+          <b id="sum"></b>
+          <button class="ud-btn sm" id="clearDone">Clear finished</button>
+        </div>
+      </div>
+
+      <div class="ud-panel">
+        <h2>Details for all videos</h2>
+        <p class="ud-mute">Each video keeps its own title and thumbnail. Everything else below applies to every video in the queue.</p>
+        <label class="ud-label" for="desc">Description <small id="cDesc">0/5000</small></label>
+        <textarea id="desc" maxlength="5000"></textarea>
+        <label class="ud-label" for="tags">Tags, separated by commas <small id="cTags">0/500</small></label>
+        <input type="text" id="tags"><div class="ud-err" id="eTags"></div>
+        <div class="ud-row two">
+          <div><label class="ud-label" for="cat">Category</label><select id="cat"></select></div>
+          <div><label class="ud-label" for="priv">Visibility</label><select id="priv">
+            <option value="private">Private</option>
+            <option value="unlisted">Unlisted</option>
+            <option value="public">Public</option>
+          </select></div>
+        </div>
+        <label class="ud-label">Audience</label>
+        <label class="ud-chk"><input type="radio" name="kids" value="false" checked> No, it's not made for kids</label>
+        <label class="ud-chk"><input type="radio" name="kids" value="true"> Yes, it's made for kids</label>
+        <div class="ud-row two">
+          <div><label class="ud-label" for="lang">Language</label><select id="lang"></select></div>
+          <div><label class="ud-label" for="rec">Recording date</label><input type="date" id="rec"></div>
+        </div>
+        <div class="ud-row two">
+          <div><label class="ud-label" for="lic">License</label><select id="lic">
+            <option value="youtube">Standard YouTube License</option>
+            <option value="creativeCommon">Creative Commons (reuse allowed)</option>
+          </select></div>
+          <div><label class="ud-label" for="pl">Playlist</label><select id="pl"><option value="">None</option></select></div>
+        </div>
+        <label class="ud-chk"><input type="checkbox" id="emb" checked> Allow embedding on other sites</label>
+        <label class="ud-chk"><input type="checkbox" id="stats" checked> Show public view count</label>
+        <p class="ud-mute">Comment settings can't be changed through the YouTube API. Set them in YouTube Studio after upload.</p>
+        <div class="ud-actions" style="margin-top:8px;">
+          <button class="ud-btn sm" id="clearForm">Reset details</button>
+        </div>
+      </div>
+
+      <button class="ud-btn primary" id="goBtn" disabled>Upload to YouTube</button>
+      <p class="ud-mute" style="margin-top:8px;">Videos upload one after another. Keep this tab open until the queue finishes.</p>
+    </section>
+
+    <!-- ============ SETTINGS TAB ============ -->
+    <section id="p-settings" class="ud-hide">
+      <div class="ud-panel">
+        <h2>Google client ID</h2>
+        <input type="text" id="cid" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off">
+        <div class="ud-actions" style="margin-top:10px;">
+          <button class="ud-btn sm" id="saveCid">Save</button>
+        </div>
+        <p class="ud-mute" style="margin-top:10px;">Enter this once on each device you use (stored in this browser).</p>
+      </div>
+      <div class="ud-panel">
+        <h2>Account</h2>
+        <p id="acct2" class="ud-mute">Not connected</p>
+        <div class="ud-actions">
+          <button class="ud-btn sm" id="signBtn2">Connect</button>
+          <button class="ud-btn sm" id="outBtn">Log out</button>
+        </div>
+      </div>
+      <div class="ud-panel">
+        <h2>One-time setup</h2>
+        <ol style="padding-left:20px; margin:8px 0; font-size:.92rem;">
+          <li>In <b>Google Cloud Console</b>, create a project and enable <b>YouTube Data API v3</b>.</li>
+          <li>Set up the <b>OAuth consent screen</b> (External). Add your Google account under <b>Test users</b>.</li>
+          <li>Create an <b>OAuth client ID</b> of type <b>Web application</b>.</li>
+          <li>Under <b>Authorized JavaScript origins</b>, add: <code id="origin"></code></li>
+          <li>Paste the client ID above and save. Tap Connect.</li>
+        </ol>
+        <div class="ud-note"><b>Note:</b> uploads from a new, unverified Google project are forced to <b>Private</b> by YouTube. To publish publicly, request an API compliance audit, or switch to public in YouTube Studio after upload.</div>
+        <div class="ud-note">Google sign-in lasts about an hour. If a long queue stops with a sign-in message, tap Connect, then Retry.</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="ud-hide" role="status"></div>
+
+  <script src="../js/queue-db.js"></script>
+  <script src="../js/youtube.js"></script>
+</body>
+</html>
