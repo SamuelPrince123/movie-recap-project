@@ -905,6 +905,25 @@ addEventListener("beforeunload", (e) => { if (busy) { e.preventDefault(); e.retu
 
 // ---------- "Load from cloud" (manifest + B2) ----------
 
+// ---------- Hidden cloud videos (stored locally per browser) ----------
+
+let showHiddenCloud = false;
+
+function getHiddenCloudIds() {
+  try { return JSON.parse(ls.get("cloud_hidden") || "[]"); } catch (e) { return []; }
+}
+function setHiddenCloudIds(ids) {
+  ls.set("cloud_hidden", JSON.stringify(ids));
+}
+function hideCloudVideo(pid) {
+  const ids = getHiddenCloudIds();
+  if (!ids.includes(pid)) ids.push(pid);
+  setHiddenCloudIds(ids);
+}
+function unhideCloudVideo(pid) {
+  setHiddenCloudIds(getHiddenCloudIds().filter((x) => x !== pid));
+}
+
 async function loadCloudList() {
   $("#cloudMsg").textContent = "Loading manifest…";
   $("#cloudList").innerHTML = "";
@@ -916,20 +935,67 @@ async function loadCloudList() {
       $("#cloudMsg").textContent = "No videos in manifest yet. Process a project through Video export in the Studio, then run manifest refresh.";
       return;
     }
-    $("#cloudMsg").textContent = `${manifest.videos.length} video(s) available (manifest built ${new Date(manifest.generated_at).toLocaleString()}).`;
 
-    manifest.videos.forEach((v) => {
+    const hidden = getHiddenCloudIds();
+    const hiddenCount = manifest.videos.filter((v) => hidden.includes(v.project_id)).length;
+    const visibleCount = manifest.videos.length - hiddenCount;
+
+    $("#cloudMsg").textContent = `${visibleCount} video(s) available (manifest built ${new Date(manifest.generated_at).toLocaleString()}).`;
+
+    if (hiddenCount > 0) {
+      const toggleBtn = document.createElement("button");
+      toggleBtn.className = "ud-btn sm";
+      toggleBtn.style.marginBottom = "8px";
+      toggleBtn.textContent = showHiddenCloud
+        ? `Hide ${hiddenCount} hidden video(s)`
+        : `Show ${hiddenCount} hidden video(s)`;
+      toggleBtn.onclick = () => {
+        showHiddenCloud = !showHiddenCloud;
+        loadCloudList();
+      };
+      $("#cloudList").appendChild(toggleBtn);
+    }
+
+    const visible = manifest.videos.filter((v) => !hidden.includes(v.project_id) || showHiddenCloud);
+
+    visible.forEach((v) => {
+      const isHidden = hidden.includes(v.project_id);
       const div = document.createElement("div");
       div.className = "ud-cloud-vid";
+      if (isHidden) div.style.opacity = "0.55";
       const size = v.file_size_bytes ? fmtSize(v.file_size_bytes) : "";
       const dur = v.duration_seconds ? fmtDur(v.duration_seconds) : "";
       div.innerHTML = `
         <div class="ud-cloud-info">
-          <div class="ud-cloud-title">${esc(v.title)}</div>
+          <div class="ud-cloud-title">${esc(v.title)}${isHidden ? " <span style='color:#94a3b8;font-weight:400;font-size:.85rem;'>(hidden)</span>" : ""}</div>
           <div class="ud-cloud-meta">#${v.project_id} · ${esc(v.movie_title)}${size ? " · " + size : ""}${dur ? " · " + dur : ""}</div>
         </div>
-        <button class="ud-btn sm" data-pid="${v.project_id}">Add to queue</button>`;
-      div.querySelector("button").onclick = () => addFromCloud(v, div);
+        <div class="ud-actions" style="gap:6px;">
+          <button class="ud-btn sm add-btn" data-pid="${v.project_id}">Add to queue</button>
+          ${isHidden
+            ? `<button class="ud-btn sm restore-btn" data-pid="${v.project_id}">Restore</button>`
+            : `<button class="ud-btn sm remove-btn" data-pid="${v.project_id}">Remove</button>`}
+        </div>`;
+      div.querySelector(".add-btn").onclick = () => addFromCloud(v, div);
+      const removeBtn = div.querySelector(".remove-btn");
+      if (removeBtn) {
+        removeBtn.onclick = () => {
+          const msg = `Remove "${v.title}" from this list?\n\nThe video file will stay in cloud storage, but won't appear here anymore.\n\nYou can bring it back later using the "Show hidden" button.`;
+          const ok = confirm(msg);
+          if (!ok) return;
+          hideCloudVideo(v.project_id);
+          toast("Removed from list. Use 'Show hidden' to restore.");
+          loadCloudList();
+        };
+      }
+      const restoreBtn = div.querySelector(".restore-btn");
+      if (restoreBtn) {
+        restoreBtn.onclick = () => {
+          unhideCloudVideo(v.project_id);
+          toast("Restored to list.");
+          loadCloudList();
+        };
+      }
       $("#cloudList").appendChild(div);
     });
   } catch (e) {
@@ -938,7 +1004,7 @@ async function loadCloudList() {
 }
 
 async function addFromCloud(v, row) {
-  const btn = row.querySelector("button");
+  const btn = row.querySelector(".add-btn");
   btn.disabled = true;
   btn.textContent = "Fetching…";
   try {
