@@ -1,6 +1,7 @@
 """Movie / TV research module — TMDB, OMDb, Wikipedia.
 
-Supports both movies and TV miniseries/series.
+Uses strict exact-title matching to avoid false positives
+(e.g. searching "Below" should NOT match "Above & Below").
 """
 import os
 import re
@@ -17,11 +18,21 @@ OMDB_API_KEY = os.getenv("OMDB_API_KEY", "").strip()
 HTTP_TIMEOUT = 15
 
 
-def _parse_title(title: str):
+def _norm(s):
+    """Lowercase + strip punctuation for comparison."""
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def _title_matches(query_title, result_title):
+    """True if the result title matches the query after normalization."""
+    return bool(query_title and result_title) and _norm(query_title) == _norm(result_title)
+
+
+def _parse_title(title):
     """Split 'Below (2026)' into ('Below', '2026')."""
-    m = re.search(r"\((\d{4})\)", title)
+    m = re.search(r"\((\d{4})\)", title or "")
     year = m.group(1) if m else None
-    clean = re.sub(r"\s*\(\d{4}\)\s*", " ", title).strip()
+    clean = re.sub(r"\s*\(\d{4}\)\s*", " ", title or "").strip()
     return clean, year
 
 
@@ -29,25 +40,45 @@ def _parse_title(title: str):
 
 def _tmdb_get(path, **params):
     params["api_key"] = TMDB_API_KEY
-    r = requests.get(f"https://api.themoviedb.org/3{path}", params=params, timeout=HTTP_TIMEOUT)
+    r = requests.get(
+        f"https://api.themoviedb.org/3{path}",
+        params=params,
+        timeout=HTTP_TIMEOUT,
+    )
     r.raise_for_status()
     return r.json()
 
 
-def _tmdb_search_movie(query, year=None):
-    params = {"query": query, "language": "en-US"}
-    if year:
-        params["year"] = year
-    results = _tmdb_get("/search/movie", **params).get("results", [])
-    return results[0] if results else None
+def _tmdb_search_both(clean_title, year):
+    """Search both movie and TV; return (match_dict, media_type) for best EXACT title match.
 
+    Returns (None, None) if no exact match exists — better than returning
+    "Above & Below" when the user searched "Below".
+    """
+    attempts = [year, None] if year else [None]
 
-def _tmdb_search_tv(query, year=None):
-    params = {"query": query, "language": "en-US"}
-    if year:
-        params["first_air_date_year"] = year
-    results = _tmdb_get("/search/tv", **params).get("results", [])
-    return results[0] if results else None
+    for attempt_year in attempts:
+        movie_params = {"query": clean_title, "language": "en-US"}
+        tv_params = {"query": clean_title, "language": "en-US"}
+        if attempt_year:
+            movie_params["year"] = attempt_year
+            tv_params["first_air_date_year"] = attempt_year
+
+        movie_results = _tmdb_get("/search/movie", **movie_params).get("results", [])
+        tv_results = _tmdb_get("/search/tv", **tv_params).get("results", [])
+
+        movie_exact = [r for r in movie_results if _title_matches(clean_title, r.get("title", ""))]
+        tv_exact = [r for r in tv_results if _title_matches(clean_title, r.get("name", ""))]
+
+        # Prefer TV when both match (a title with a year hint usually means series)
+        if tv_exact and movie_exact:
+            return tv_exact[0], "tv"
+        if tv_exact:
+            return tv_exact[0], "tv"
+        if movie_exact:
+            return movie_exact[0], "movie"
+
+    return None, None
 
 
 def _tmdb_movie_block(movie_id):
@@ -109,12 +140,15 @@ def _omdb_lookup(title, year=None, media_type=None):
     data = r.json()
     if data.get("Response") == "False":
         return None
+    # Strict title check
+    if not _title_matches(title, data.get("Title", "")):
+        return None
     return data
 
 
 # ---------- Wikipedia ----------
 
-def _extract_plot_section(full_text: str):
+def _extract_plot_section(full_text):
     pattern = r"==+\s*(Plot|Synopsis|Story|Plot summary|Premise)\s*==+"
     match = re.search(pattern, full_text, re.IGNORECASE)
     if not match:
@@ -166,16 +200,43 @@ def _wikipedia_page_text(page_title):
     return ""
 
 
-def _wikipedia_plot(query_variants):
-    """Try each search query in order; return (plot_text, page_title)."""
+def _wikipedia_page_title_matches(query_title, page_title):
+    """Wikipedia titles often have disambiguators like 'Below (2002 film)'."""
+    base = re.sub(r"\s*\(.*?\)\s*$", "", page_title or "").strip()
+    return _title_matches(query_title, base)
+
+
+def _wikipedia_plot(clean_title, year, media_type):
+    """Try multiple searches; return (plot_text, page_title) or (None, None)."""
+    variants = []
+    if media_type == "tv":
+        if year:
+            variants.append(f"{clean_title} {year} TV series")
+            variants.append(f"{clean_title} {year} miniseries")
+        variants.append(f"{clean_title} TV series")
+        variants.append(f"{clean_title} miniseries")
+        variants.append(f"{clean_title} Netflix")
+    else:
+        if year:
+            variants.append(f"{clean_title} {year} film")
+        variants.append(f"{clean_title} film")
+        if year:
+            variants.append(f"{clean_title} {year} TV series")
+        variants.append(f"{clean_title} TV series")
+
     seen = set()
-    for q in query_variants:
-        results = _wikipedia_search(q)
-        for res in results[:2]:
+    for q in variants:
+        try:
+            results = _wikipedia_search(q)
+        except Exception:
+            continue
+        for res in results[:5]:
             page_title = res["title"]
             if page_title in seen:
                 continue
             seen.add(page_title)
+            if not _wikipedia_page_title_matches(clean_title, page_title):
+                continue
             text = _wikipedia_page_text(page_title)
             if not text:
                 continue
@@ -205,35 +266,30 @@ def research_movie(title: str) -> dict:
 
     media_type = None
 
-    # TMDB — try movie first, then TV
+    # TMDB — strict exact-title search
     if not TMDB_API_KEY:
         result["unverified"].append("TMDB_API_KEY not set — skipping TMDB.")
     else:
         try:
-            match = _tmdb_search_movie(clean_title, year)
-            block = None
-            if match:
-                block = _tmdb_movie_block(match["id"])
-                media_type = "movie"
-            else:
-                match = _tmdb_search_tv(clean_title, year)
-                if match:
-                    block = _tmdb_tv_block(match["id"])
-                    media_type = "tv"
-            if block:
-                result["tmdb"] = block
+            match, media_type = _tmdb_search_both(clean_title, year)
+            if match and media_type == "tv":
+                result["tmdb"] = _tmdb_tv_block(match["id"])
+            elif match and media_type == "movie":
+                result["tmdb"] = _tmdb_movie_block(match["id"])
+
+            if result["tmdb"]:
                 kind = "tv" if media_type == "tv" else "movie"
                 result["sources"].append(
-                    f"TMDB: https://www.themoviedb.org/{kind}/{block['tmdb_id']}"
+                    f"TMDB: https://www.themoviedb.org/{kind}/{result['tmdb']['tmdb_id']}"
                 )
             else:
                 result["unverified"].append(
-                    f"TMDB: no movie or TV match for '{clean_title}' ({year or 'any year'})."
+                    f"TMDB: no exact title match for '{clean_title}' ({year or 'any year'})."
                 )
         except Exception as e:
             result["unverified"].append(f"TMDB error: {e}")
 
-    # OMDb — try the detected media type first, then the other one
+    # OMDb — try the detected media type first, then the other
     try:
         if media_type == "tv":
             order = ["series", "movie"]
@@ -265,25 +321,13 @@ def research_movie(title: str) -> dict:
                     f"OMDb / IMDb: https://www.imdb.com/title/{omdb['imdbID']}"
                 )
         else:
-            result["unverified"].append(f"OMDb: no match for '{clean_title}'.")
+            result["unverified"].append(f"OMDb: no exact match for '{clean_title}'.")
     except Exception as e:
         result["unverified"].append(f"OMDb error: {e}")
 
-    # Wikipedia — try film, miniseries, TV series variants
+    # Wikipedia — strict title match too
     try:
-        if media_type == "tv":
-            variants = [
-                f"{clean_title} miniseries",
-                f"{clean_title} TV series",
-                f"{clean_title} film",
-            ]
-        else:
-            variants = [
-                f"{clean_title} film",
-                f"{clean_title} miniseries",
-                f"{clean_title} TV series",
-            ]
-        plot, page_title = _wikipedia_plot(variants)
+        plot, page_title = _wikipedia_plot(clean_title, year, media_type)
         if plot:
             result["wikipedia_plot"] = plot
             result["wikipedia_page"] = page_title
@@ -292,7 +336,7 @@ def research_movie(title: str) -> dict:
             )
         else:
             result["unverified"].append(
-                f"Wikipedia: no plot section found (page: {page_title or 'none'})"
+                "Wikipedia: no plot section found with an exact title match."
             )
     except Exception as e:
         result["unverified"].append(f"Wikipedia error: {e}")
