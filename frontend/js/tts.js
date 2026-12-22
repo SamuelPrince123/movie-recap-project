@@ -21,7 +21,7 @@ function humanSize(bytes) {
 }
 
 function groupVoicesByLocale(voices) {
-  // Build a friendly label like "en-US-GuyNeural — Male (US)"
+  // Build a friendly label like "en-CA-LiamNeural — Male (US)"
   return voices.map((v) => {
     const shortLocale = v.locale.replace("en-", "");
     return {
@@ -43,7 +43,7 @@ async function loadVoices() {
       voiceSelect.appendChild(opt);
     });
     // Default to a good narration voice
-    const preferred = "en-US-GuyNeural";
+    const preferred = "en-CA-LiamNeural";
     if (opts.some((o) => o.value === preferred)) {
       voiceSelect.value = preferred;
     }

@@ -14,6 +14,25 @@ const downloadBtn = document.getElementById("download-btn");
 const saveMsg = document.getElementById("save-msg");
 const modeSelect = document.getElementById("script-mode");
 
+// Persist the chosen script mode in localStorage so it survives refresh
+const SCRIPT_MODE_KEY = "script_mode_pref";
+function getPreferredMode() {
+  try { return localStorage.getItem(SCRIPT_MODE_KEY) || "clip_synced"; }
+  catch (e) { return "clip_synced"; }
+}
+function savePreferredMode(mode) {
+  try { localStorage.setItem(SCRIPT_MODE_KEY, mode); } catch (e) {}
+}
+
+// Apply saved preference on load
+if (modeSelect) {
+  const saved = getPreferredMode();
+  if (saved === "full_movie" || saved === "clip_synced") {
+    modeSelect.value = saved;
+  }
+  modeSelect.addEventListener("change", () => savePreferredMode(modeSelect.value));
+}
+
 let currentProjectId = null;
 
 function formatDuration(sec) {
