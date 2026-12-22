@@ -115,7 +115,11 @@ select {
   border: 1px solid #475569;
   background: #0f172a;
   color: #e2e8f0;
-  min-width: 300px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
 }
 
 .mini-card {
