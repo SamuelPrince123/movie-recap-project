@@ -113,7 +113,9 @@ You receive:
 - GAPS between scenes (segments where no scene was detected — still real footage time)
 - FULL MOVIE STORYLINE (context for backstory — NOT to be narrated verbatim)
 
-1. TOTAL NARRATION MUST EQUAL approximately CLIP TOTAL DURATION (in seconds).
+1. TOTAL NARRATION MUST BE 5 SECONDS SHORTER THAN CLIP TOTAL DURATION
+   (e.g. clip 180s -> narration ~175s). This gives a safety margin so the
+   TTS engine never overshoots and the video never loops.
 2. DO NOT scale down to the sum of detected scene durations. That sum can be
    much smaller than the clip total because of GAPS between scenes.
 3. GAPS between scenes are REAL TIME ON SCREEN. Fill them with narration:
@@ -124,7 +126,7 @@ You receive:
      voice described above.
 4. Voice is CONTINUOUS from 0s to the clip's end. Never leave silent sections.
 5. The sum of all section approx_duration_seconds MUST equal approximately
-   CLIP TOTAL DURATION.
+   CLIP TOTAL DURATION MINUS 5 SECONDS.
 6. Start with 1-2 short sentences introducing the movie title and characters
    currently on screen.
 
@@ -186,6 +188,9 @@ def _format_clip_scenes_for_prompt(analysis: dict, storyline: dict) -> str:
         end = int(s.get("approx_end_seconds", 0) or 0)
         clip_total = max(clip_total, end)
 
+    # Target 5 seconds SHORTER than the clip so TTS never overshoots (no loop)
+    safe_target = max(1, clip_total - 5)
+
     sum_of_scenes = sum(
         max(1, int(s.get("approx_end_seconds", 0) or 0) - int(s.get("approx_start_seconds", 0) or 0))
         for s in scenes
@@ -193,8 +198,8 @@ def _format_clip_scenes_for_prompt(analysis: dict, storyline: dict) -> str:
     total_gap = max(0, clip_total - sum_of_scenes)
 
     parts.append(f"CLIP TOTAL DURATION: {clip_total}s")
-    parts.append(f"TARGET NARRATION DURATION: {clip_total}s (must match the clip)")
-    parts.append(f"Target word count: approximately {int(clip_total * 2.5)} words (~2.5 words/sec)")
+    parts.append(f"TARGET NARRATION DURATION: {safe_target}s (5 seconds SHORTER than the clip)")
+    parts.append(f"Target word count: approximately {int(safe_target * 2.5)} words (~2.5 words/sec)")
     parts.append("")
     parts.append(f"Detected scenes sum: {sum_of_scenes}s  |  Gaps between scenes: {total_gap}s")
     parts.append("You MUST distribute narration across the FULL clip, including gaps.")
@@ -239,9 +244,9 @@ def _format_clip_scenes_for_prompt(analysis: dict, storyline: dict) -> str:
     parts.append(f"  - Clip total duration: {clip_total}s")
     parts.append(f"  - Sum of scene durations: {sum_of_scenes}s")
     parts.append(f"  - Sum of gaps: {total_gap}s")
-    parts.append(f"  - REQUIRED total narration duration: {clip_total}s")
-    parts.append(f"  - REQUIRED total words: approximately {int(clip_total * 2.5)}")
-    parts.append(f"  - DO NOT scale to the sum of scenes ({sum_of_scenes}s) - use the full {clip_total}s")
+    parts.append(f"  - REQUIRED total narration duration: {safe_target}s (5 seconds SHORTER than the clip)")
+    parts.append(f"  - REQUIRED total words: approximately {int(safe_target * 2.5)}")
+    parts.append(f"  - DO NOT scale to the sum of scenes ({sum_of_scenes}s) - use the full {safe_target}s")
     parts.append("=" * 60)
 
     parts.append("\n\nFULL MOVIE STORYLINE (context only - NOT to be narrated verbatim):")

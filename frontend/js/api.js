@@ -89,4 +89,9 @@ window.api = {
   settingsSummary: () => apiRequest("/api/settings/summary"),
   getYoutubeMetadata: (id) => apiRequest(`/api/projects/${id}/youtube-metadata`),
   publishManifest: () => apiRequest("/api/manifest/publish", { method: "POST" }),
+  storageSummary: () => apiRequest("/api/storage/summary"),
+  storageCleanup: (payload) => apiRequest("/api/storage/cleanup", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }),
 };

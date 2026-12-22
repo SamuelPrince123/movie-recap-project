@@ -179,11 +179,9 @@ def _build_youtube_metadata(db: Session, project):
     research = json.loads(research_job.result_json) if research_job and research_job.result_json else None
     script = json.loads(script_job.result_json) if script_job and script_job.result_json else None
 
-    if script and script.get("estimated_total_duration_seconds"):
-        mins = round(script["estimated_total_duration_seconds"] / 60)
-        title = f"{project.movie_title} \u2014 Full Movie Recap in {mins} Minutes"
-    else:
-        title = f"{project.movie_title} \u2014 Full Movie Recap"
+    # Simple title — just the movie name + "Full Movie Recap"
+    # (no "in X Minutes" — the clip length doesn't need to be advertised)
+    title = f"{project.movie_title} \u2014 Full Movie Recap"
     if len(title) > 100:
         title = title[:100]
 
@@ -1331,4 +1329,125 @@ def manifest_publish(db: Session = Depends(get_db)):
             if committed
             else "Manifest already up to date. No new commit needed (push ran anyway)."
         ),
+    }
+
+
+# ---------- Storage summary + cleanup ----------
+
+FREE_STORAGE_LIMIT_BYTES = 10 * 1024 * 1024 * 1024  # 10 GB B2 free tier
+
+
+@app.get("/api/storage/summary")
+def storage_summary():
+    """Return total B2 usage, free limit, and per-file breakdown (newest first)."""
+    from backend.app.cloud_storage import list_objects
+
+    try:
+        objects = list_objects()
+    except Exception as e:
+        raise HTTPException(500, f"Could not list bucket: {e}")
+
+    total_bytes = sum(o["size"] for o in objects)
+    free_limit = FREE_STORAGE_LIMIT_BYTES
+
+    # Sort newest first for display
+    objects_sorted = sorted(objects, key=lambda o: o["last_modified"], reverse=True)
+
+    return {
+        "used_bytes": total_bytes,
+        "free_limit_bytes": free_limit,
+        "remaining_bytes": max(0, free_limit - total_bytes),
+        "percent_used": round((total_bytes / free_limit) * 100, 2) if free_limit else 0,
+        "file_count": len(objects),
+        "files": objects_sorted,
+    }
+
+
+@app.post("/api/storage/cleanup")
+def storage_cleanup(payload: dict, db: Session = Depends(get_db)):
+    """Delete the oldest N video files to free space.
+
+    Request body:
+        {"target_bytes": 5000000000}   -> delete oldest until total is under 5 GB
+    OR:
+        {"delete_count": 3}            -> delete the 3 oldest videos
+    OR:
+        {"keep_newest": 5}             -> keep only the 5 newest videos
+
+    Only deletes videos/project_*/final.mp4 files. Does NOT touch other files.
+    After deletion, rebuilds + publishes the manifest.
+    """
+    from backend.app.cloud_storage import delete_file, list_objects
+
+    try:
+        objects = list_objects()
+    except Exception as e:
+        raise HTTPException(500, f"Could not list bucket: {e}")
+
+    # Only consider video files (skip test/hello.txt etc.)
+    videos = [o for o in objects if o["key"].startswith("videos/") and o["key"].endswith("/final.mp4")]
+    # Oldest first for deletion
+    videos_sorted = sorted(videos, key=lambda o: o["last_modified"])
+
+    target = None
+    if "target_bytes" in payload:
+        target_bytes = int(payload["target_bytes"])
+        current = sum(o["size"] for o in objects)
+        to_delete = []
+        for v in videos_sorted:
+            if current <= target_bytes:
+                break
+            to_delete.append(v)
+            current -= v["size"]
+        target = f"under {target_bytes} bytes"
+    elif "delete_count" in payload:
+        n = int(payload["delete_count"])
+        to_delete = videos_sorted[:n]
+        target = f"delete {n} oldest"
+    elif "keep_newest" in payload:
+        n = int(payload["keep_newest"])
+        to_delete = videos_sorted[:-n] if len(videos_sorted) > n else []
+        target = f"keep newest {n}"
+    else:
+        raise HTTPException(
+            400,
+            "Provide one of: target_bytes, delete_count, keep_newest",
+        )
+
+    deleted = []
+    failed = []
+    for v in to_delete:
+        try:
+            delete_file(v["key"])
+            deleted.append(v["key"])
+        except Exception as e:
+            failed.append({"key": v["key"], "error": str(e)})
+
+    # Also clear video_ready status for deleted projects so manifest rebuild skips them
+    # (manifest only includes video_ready projects; the local file must exist)
+    for key in deleted:
+        # key looks like "videos/project_14/final.mp4"
+        try:
+            pid = int(key.split("/")[1].split("_")[1])
+            proj = db.query(Project).filter(Project.id == pid).first()
+            if proj and proj.status == "video_ready":
+                proj.status = "exported_deleted"  # so manifest skips it
+                proj.updated_at = datetime.utcnow()
+        except Exception:
+            pass
+    db.commit()
+
+    # Rebuild manifest (won't include deleted projects anymore)
+    try:
+        manifest = _rebuild_manifest(db)
+    except Exception as e:
+        manifest = {"count": -1, "error": str(e)}
+
+    return {
+        "status": "deleted",
+        "target": target,
+        "deleted_count": len(deleted),
+        "deleted_keys": deleted,
+        "failed": failed,
+        "manifest_count_after": manifest.get("count"),
     }

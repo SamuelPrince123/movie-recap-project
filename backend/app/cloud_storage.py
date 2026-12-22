@@ -63,3 +63,18 @@ def generate_signed_url(key: str, expires_in: int = SIGNED_URL_EXPIRES) -> str:
 def delete_file(key: str) -> None:
     client = get_client()
     client.delete_object(Bucket=B2_BUCKET_NAME, Key=key)
+
+
+def list_objects(prefix: str = "") -> list:
+    """List all objects in the bucket (paginated). Returns [{key, size, last_modified}]."""
+    client = get_client()
+    objects = []
+    paginator = client.get_paginator("list_objects_v2")
+    for page in paginator.paginate(Bucket=B2_BUCKET_NAME, Prefix=prefix):
+        for obj in page.get("Contents", []):
+            objects.append({
+                "key": obj["Key"],
+                "size": obj["Size"],
+                "last_modified": obj["LastModified"].isoformat(),
+            })
+    return objects

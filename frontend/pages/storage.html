@@ -26,10 +26,45 @@
   </header>
 
   <main class="container">
-    <h2>Storage</h2>
-    <p class="muted">This section is under construction. Functionality will be added in later phases.</p>
+    <h2>Cloud Storage (Backblaze B2)</h2>
+    <div id="status-banner" class="banner">Loading storage…</div>
+
+    <section class="card">
+      <h3>Usage</h3>
+      <p id="usage-summary" class="muted">—</p>
+      <div class="progress-bar" style="height:1.5rem; margin-top:.5rem;">
+        <div id="usage-fill" class="progress-fill"></div>
+      </div>
+      <p id="usage-detail" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h3>Delete old videos to free space</h3>
+      <p class="muted">Removes the oldest uploaded videos from the bucket. Newest videos are kept. The manifest is updated automatically after deletion.</p>
+      <div class="button-row">
+        <button id="cleanup-1" class="btn-small">Delete oldest 1</button>
+        <button id="cleanup-3" class="btn-small">Delete oldest 3</button>
+        <button id="cleanup-half" class="btn-small">Delete oldest half</button>
+      </div>
+      <p id="cleanup-msg" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h3>Files in bucket (newest first)</h3>
+      <table class="jobs-table">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Size</th>
+            <th>Uploaded</th>
+          </tr>
+        </thead>
+        <tbody id="files-body"></tbody>
+      </table>
+    </section>
   </main>
 
-  <script src="../js/app.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/storage.js"></script>
 </body>
 </html>

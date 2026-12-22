@@ -51,31 +51,50 @@ def combine(clip: Path, narration: Path, output: Path):
     """Combine clip + narration into final MP4.
 
     Strategy:
-      - If the clip is long enough, trim it to narration length.
-      - If the clip is shorter, loop it to cover the narration.
-      - Use the clip's video, replace the audio with the narration.
-      - Encode with H.264 + AAC for YouTube compatibility.
+      - Narration <= clip: direct combine (no loop, no change).
+      - Narration > clip by <= 20%: atempo speedup to fit exactly (no loop).
+      - Narration > clip by > 20%: loop the clip (last resort).
 
-    Returns: (clip_duration, narration_duration, was_looped)
+    Returns: (clip_dur, narr_dur, looped)
     """
     clip_dur = ffprobe_duration(clip)
     narr_dur = ffprobe_duration(narration)
-    looped = clip_dur < narr_dur
+
+    overrun_pct = ((narr_dur - clip_dur) / clip_dur) * 100 if clip_dur > 0 else 0
+    atempo = 1.0
+    strategy = "direct"
+    looped = False
+
+    if narr_dur <= clip_dur + 0.05:
+        strategy = "direct"
+        output_dur = narr_dur
+    elif overrun_pct <= 20:
+        strategy = "atempo"
+        atempo = narr_dur / clip_dur
+        output_dur = clip_dur
+    else:
+        strategy = "loop"
+        output_dur = narr_dur
+        looped = True
 
     output.parent.mkdir(parents=True, exist_ok=True)
 
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning"]
-
     if looped:
-        cmd += ["-stream_loop", "-1"]  # loop the clip infinitely
+        cmd += ["-stream_loop", "-1"]
     cmd += ["-i", str(clip)]
-
     cmd += ["-i", str(narration)]
 
+    if strategy == "atempo":
+        cmd += ["-filter_complex", f"[1:a]atempo={atempo:.4f}[a]"]
+        audio_map = "[a]"
+    else:
+        audio_map = "1:a:0"
+
     cmd += [
-        "-t", f"{narr_dur:.3f}",
+        "-t", f"{output_dur:.3f}",
         "-map", "0:v:0",
-        "-map", "1:a:0",
+        "-map", audio_map,
         "-c:v", "libx264",
         "-preset", "medium",
         "-crf", "23",
@@ -86,7 +105,10 @@ def combine(clip: Path, narration: Path, output: Path):
     ]
 
     print(f"    FFmpeg: clip={clip_dur:.1f}s  narration={narr_dur:.1f}s  "
-          f"looping={looped}")
+          f"strategy={strategy}  atempo={atempo:.3f}  looping={looped}")
+    if strategy == "atempo" and atempo > 1.15:
+        print(f"    WARN: atempo {atempo:.3f}x is noticeable (voice ~{int((atempo-1)*100)}% faster)")
+
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         raise RuntimeError(f"FFmpeg failed: {result.stderr[-1000:]}")
