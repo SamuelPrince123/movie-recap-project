@@ -32,3 +32,5 @@ backend/movie_recap.db
 backend/*.db
 backend/uploads/
 local-processor/work/
+backend/cache/
+backend/music_library/

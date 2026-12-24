@@ -1,12 +1,14 @@
 """Gemini video analysis module."""
 import os
+import subprocess
 import time
 from pathlib import Path
 
 from dotenv import load_dotenv
-from backend.app.gemini_client import generate_content, get_client
 from google.genai import types
 from pydantic import BaseModel, Field
+
+from backend.app.gemini_client import generate_content, get_client
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
@@ -41,25 +43,84 @@ class VideoAnalysis(BaseModel):
     scenes: list[SceneEntry]
     events_chronological: list[str]
     visible_facts: list[str] = Field(description="Facts directly observable in the clip")
-    inferred: list[str] = Field(description="Reasonable guesses that are not directly visible")
+    inferred: list[str] = Field(description="Reasonable guesses not directly visible")
     cannot_determine: list[str] = Field(
         description="Important questions the clip does not answer"
     )
 
 
-ANALYSIS_PROMPT = """You are analyzing a short clip from a movie. Watch carefully and describe ONLY what is visible.
+ANALYSIS_PROMPT_TEMPLATE = """You are analyzing a short clip from a movie. Watch carefully and describe ONLY what is visible.
 
-Rules:
-- Do NOT invent events, characters, or dialogue not present in the clip.
-- Do NOT assume anything about the wider movie — you only have this 3-4 minute clip.
-- If dialogue is present, summarize what is said, but do not fabricate lines.
-- For each character, give a short descriptor if you don't know their name.
-- Order scenes strictly chronologically.
+SCENE DETECTION RULES (CRITICAL - follow carefully):
+
+1. Split the clip into 15-20 distinct scenes covering the ENTIRE duration, with NO gaps.
+   - For a 3-minute clip: aim for 18 scenes.
+   - For a 2-minute clip: aim for 12 scenes.
+   - Each scene should last approximately 10 seconds (8-13s range).
+
+2. TIMING must be exact:
+   - First scene: approx_start_seconds = 0
+   - Last scene: approx_end_seconds = EXACTLY the clip duration
+   - NO GAPS: Scene N end should EQUAL Scene N+1 start (allow +-1s tolerance)
+   - Sum of all (end - start) across all scenes = the clip duration
+
+3. SCENE DESCRIPTION RULES:
+   - Each scene MUST describe what's visible in that ~10-second window:
+     location/setting, characters visible, action/movement, important objects,
+     mood/lighting/atmosphere.
+   - For quiet scenes (static shot, slow pan, dialogue): STILL describe the
+     setting, background details, camera movement, subtle action, sounds.
+   - Each scene's action should be rich enough that 20 words of narration can
+     be written about it later. Aim for 15-40 words per scene's action.
+
+4. CHARACTER CONSISTENCY:
+   - Use the SAME descriptor for the same character across ALL scenes.
+   - Example: if "man in green cap" appears in scenes 1, 5, 11, use
+     "man in green cap" in every scene - never "the fisherman" elsewhere.
+
+CRITICAL - CLIP DURATION CONSTRAINT:
+The clip duration is EXACTLY {duration} seconds (measured by ffprobe).
+
+TIMING RULES (MANDATORY):
+- First scene: approx_start_seconds = 0
+- Last scene: approx_end_seconds = {duration} (EXACT - not approximate)
+- NO gaps: scene N end = scene N+1 start
+- Number of scenes: aim for {expected_scenes} scenes (one per ~10 seconds)
+- Sum of (end - start) for ALL scenes = {duration} seconds EXACTLY
+
+VERIFY YOUR ARITHMETIC:
+- If you output {expected_scenes} scenes and each is 6s, total = {wrong_total_check}s
+  which is WRONG. It must match {duration}s.
+- Each scene MUST be 8-13 seconds (average ~10s).
+- Total MUST equal {duration} seconds.
+- If your scene list does not sum to {duration}s, FIX IT before returning.
+
+DO NOT INVENT:
+- Do NOT invent events, characters, or dialogue not visible in the clip.
+- Do NOT assume anything about the wider movie - you only have this clip.
+- If dialogue is present, summarize what is said (do not fabricate lines).
+- For each character, give a short descriptor if you do not know their name.
+
+OTHER RULES:
 - "visible_facts" = things you can point to in the footage.
 - "inferred" = reasonable guesses not directly visible.
 - "cannot_determine" = important questions the clip does not answer.
 
 Return a complete structured analysis of the clip."""
+
+
+def _ffprobe_duration(path: Path) -> float:
+    """Return media duration in seconds using ffprobe."""
+    r = subprocess.run(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        capture_output=True, text=True, check=True,
+    )
+    return float(r.stdout.strip())
 
 
 def analyze_video(video_path: Path) -> dict:
@@ -70,13 +131,25 @@ def analyze_video(video_path: Path) -> dict:
     if not video_path.exists():
         raise FileNotFoundError(f"Video not found: {video_path}")
 
+    try:
+        clip_duration = _ffprobe_duration(video_path)
+    except Exception as e:
+        raise RuntimeError(f"Could not measure clip duration with ffprobe: {e}")
+
+    expected_scenes = max(3, int(round(clip_duration / 10)))
+    wrong_total_check = round(expected_scenes * 6)
+
+    prompt = ANALYSIS_PROMPT_TEMPLATE.format(
+        duration=round(clip_duration, 1),
+        expected_scenes=expected_scenes,
+        wrong_total_check=wrong_total_check,
+    )
+
     client = get_client()
 
-    # 1. Upload to Gemini's File API
     uploaded = client.files.upload(file=str(video_path))
 
-    # 2. Wait until Gemini finishes processing the video (can take 20-120s)
-    deadline = time.time() + 600  # 10 minute max
+    deadline = time.time() + 600
     while uploaded.state == "PROCESSING":
         if time.time() > deadline:
             raise TimeoutError("Gemini took too long to process the video (10 min).")
@@ -86,9 +159,8 @@ def analyze_video(video_path: Path) -> dict:
     if uploaded.state == "FAILED":
         raise RuntimeError(f"Gemini failed to process the video: {uploaded.state}")
 
-    # 3. Request structured analysis
     response = generate_content(
-        contents=[uploaded, ANALYSIS_PROMPT],
+        contents=[uploaded, prompt],
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=VideoAnalysis,

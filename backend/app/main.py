@@ -19,7 +19,7 @@ from backend.app.research import research_movie
 from backend.app.schemas import ProjectCreate, ProjectOut, TTSRequest
 from backend.app.script_generator import generate_script
 from backend.app.storyline import build_storyline
-from backend.app.tts import generate_audio, get_voices_cached
+from backend.app.tts import generate_audio, generate_sections_audio, get_voices_cached
 from backend.app.uploads import list_project_files, save_upload
 
 try:
@@ -212,6 +212,130 @@ def _build_youtube_metadata(db: Session, project):
     return {"suggested_title": title, "suggested_description": "\n".join(lines)}
 
 
+def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
+    """Search + download + upload music tracks for a project (once).
+
+    Idempotent — skips if music_candidates already exists (even empty list).
+    Returns updated result dict (must be written back to job.result_json).
+    """
+    if "music_candidates" in result:
+        return result  # already tried (empty list = tried, none found)
+
+    # Get genres + themes for a search query
+    genres = []
+    research_job = _latest_completed_job(db, project.id, "research")
+    if research_job and research_job.result_json:
+        try:
+            research = json.loads(research_job.result_json)
+            tmdb = research.get("tmdb") or {}
+            genres = tmdb.get("genres") or []
+        except Exception:
+            pass
+
+    themes = []
+    storyline_job = _latest_completed_job(db, project.id, "storyline")
+    if storyline_job and storyline_job.result_json:
+        try:
+            storyline = json.loads(storyline_job.result_json)
+            themes = storyline.get("themes") or []
+        except Exception:
+            pass
+
+    from backend.app.music import derive_query, find_music, download_track
+    from backend.app.cloud_storage import upload_file as _b2_upload
+
+    query = derive_query(genres=genres, themes=themes)
+    print(f"[music] project {project.id}: searching '{query}'", flush=True)
+
+    try:
+        candidates = find_music(query, limit=3)
+    except Exception as e:
+        print(f"[music] project {project.id}: find_music failed: {e}", flush=True)
+        result["music_candidates"] = []
+        return result
+
+    if not candidates:
+        print(f"[music] project {project.id}: no tracks found", flush=True)
+        result["music_candidates"] = []
+        return result
+
+    tmp_dir = (
+        Path(__file__).resolve().parent.parent
+        / "uploads" / f"project_{project.id}" / "music"
+    )
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+
+    attached = []
+    for i, t in enumerate(candidates, start=1):
+        try:
+            print(f"[music]   [{i}/{len(candidates)}] {t['title'][:40]} ({t['license']})", flush=True)
+            local_path = tmp_dir / f"track_{i}.mp3"
+            download_track(t, local_path)
+
+            b2_key = f"music/project_{project.id}/track_{i}.mp3"
+            _b2_upload(local_path, b2_key)
+
+            attached.append({
+                "b2_key": b2_key,
+                "title": t["title"],
+                "artist": t["artist"],
+                "license": t["license"],
+                "license_url": t.get("license_url", ""),
+                "source": t["source"],
+                "page": t.get("page", ""),
+                "duration": t.get("duration"),
+                "attribution": t.get("attribution", ""),
+            })
+        except Exception as e:
+            print(f"[music]   FAILED track {i}: {e}", flush=True)
+            continue
+
+    result["music_candidates"] = attached
+    print(f"[music] project {project.id}: {len(attached)} track(s) attached", flush=True)
+    return result
+
+
+def _ffprobe_duration(path) -> float:
+    """Return media duration in seconds using ffprobe."""
+    r = subprocess.run(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        capture_output=True, text=True, check=True,
+    )
+    return float(r.stdout.strip())
+
+
+def _script_has_section_timing(script_data: dict) -> bool:
+    """Return True if the script has per-section timing info (B1-exact mode)."""
+    sections = script_data.get("sections") or []
+    return any((s.get("target_duration_seconds") or 0) > 0 for s in sections)
+
+
+def _concat_sections_to_mp3(section_results: list, output_path: Path):
+    """Concatenate section MP3s into one file for preview (no padding)."""
+    if not section_results:
+        return
+    if len(section_results) == 1:
+        import shutil
+        shutil.copy(section_results[0]["path"], str(output_path))
+        return
+
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
+    for sec in section_results:
+        cmd += ["-i", sec["path"]]
+    inputs = "".join(f"[{i}:a]" for i in range(len(section_results)))
+    filter_str = f"{inputs}concat=n={len(section_results)}:v=0:a=1[out]"
+    cmd += ["-filter_complex", filter_str, "-map", "[out]", str(output_path)]
+
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"ffmpeg concat failed: {r.stderr[-500:]}")
+
+
 def _rebuild_manifest(db: Session) -> dict:
     """Upload any missing final.mp4 to B2 and regenerate manifest.json."""
     from backend.app.cloud_storage import upload_file
@@ -247,6 +371,14 @@ def _rebuild_manifest(db: Session) -> dict:
                 print(f"[b2] upload failed for project {p.id}: {e}", flush=True)
                 continue
 
+        # Ensure music candidates exist (search + upload once per project)
+        had_music = "music_candidates" in result
+        result = _ensure_music_for_project(db, p, job, result)
+        if not had_music and result.get("music_candidates"):
+            # New music attached — persist to job.result_json
+            job.result_json = json.dumps(result)
+            db.commit()
+
         meta = _build_youtube_metadata(db, p)
         entries.append({
             "project_id": p.id,
@@ -257,6 +389,7 @@ def _rebuild_manifest(db: Session) -> dict:
             "file_size_bytes": result.get("final_size_bytes"),
             "duration_seconds": result.get("narration_duration"),
             "uploaded_at": b2_uploaded_at,
+            "music_candidates": result.get("music_candidates") or [],
         })
 
     return regenerate_manifest(entries)
@@ -632,9 +765,29 @@ def script_project(project_id: int, mode: str = "full_movie", db: Session = Depe
     db.commit()
     db.refresh(job)
 
+    # Measure the real clip duration with ffprobe (authoritative — analysis
+    # timestamps can be wrong, ffprobe is not)
+    clip_duration = None
+    try:
+        uploads_dir = Path(__file__).resolve().parent.parent / "uploads" / f"project_{project_id}"
+        for ext in (".mp4", ".mov", ".avi", ".mkv", ".webm"):
+            candidate = uploads_dir / f"original{ext}"
+            if candidate.exists():
+                clip_duration = _ffprobe_duration(candidate)
+                print(f"[script] ffprobe clip duration: {clip_duration:.2f}s", flush=True)
+                break
+    except Exception as e:
+        print(f"[script] ffprobe failed: {e} — falling back to analysis-based duration", flush=True)
+        clip_duration = None
+
     try:
         if mode == "clip_synced":
-            script = generate_script(storyline, analysis=analysis, mode="clip_synced")
+            script = generate_script(
+                storyline,
+                analysis=analysis,
+                mode="clip_synced",
+                clip_duration=clip_duration,
+            )
         else:
             script = generate_script(storyline, mode="full_movie")
     except Exception as e:
@@ -724,7 +877,13 @@ def tts_voices():
 
 @app.post("/api/projects/{project_id}/tts")
 def tts_project(project_id: int, payload: TTSRequest, db: Session = Depends(get_db)):
-    """Generate narration audio from the latest script using Edge TTS."""
+    """Generate narration audio from the latest script using Edge TTS.
+
+    Two modes:
+      - 'sections' (B1-exact): if the script has per-section timing info,
+        generate one MP3 per section + a concatenated preview.
+      - 'single': fall back to one continuous MP3 (full_movie or older scripts).
+    """
     if not EDGE_TTS_AVAILABLE:
         raise HTTPException(500, "edge-tts is not installed on the server")
 
@@ -741,6 +900,8 @@ def tts_project(project_id: int, payload: TTSRequest, db: Session = Depends(get_
     if not text:
         raise HTTPException(400, "Script is empty.")
 
+    sections_have_timing = _script_has_section_timing(script_data)
+
     job = Job(
         project_id=project_id,
         step_name="tts",
@@ -753,13 +914,65 @@ def tts_project(project_id: int, payload: TTSRequest, db: Session = Depends(get_
     db.commit()
     db.refresh(job)
 
-    audio_path = (
-        Path(__file__).resolve().parent.parent
-        / "uploads" / f"project_{project_id}" / "narration.mp3"
-    )
+    project_dir = Path(__file__).resolve().parent.parent / "uploads" / f"project_{project_id}"
+    narration_path = project_dir / "narration.mp3"
 
     try:
-        generate_audio(text, payload.voice, payload.rate, payload.pitch, audio_path)
+        if sections_have_timing:
+            # ---- B1-exact section mode ----
+            sections_dir = project_dir / "sections"
+            section_results = generate_sections_audio(
+                script_data.get("sections", []),
+                payload.voice,
+                payload.rate,
+                payload.pitch,
+                sections_dir,
+            )
+
+            # Concatenate section MP3s into narration.mp3 for preview
+            try:
+                _concat_sections_to_mp3(section_results, narration_path)
+            except Exception as e:
+                print(f"[tts] preview concat failed: {e}", flush=True)
+
+            audio_size = narration_path.stat().st_size if narration_path.exists() else 0
+
+            result = {
+                "mode": "sections",
+                "voice": payload.voice,
+                "rate": payload.rate,
+                "pitch": payload.pitch,
+                "text_length": len(text),
+                "audio_filename": narration_path.name,
+                "audio_size_bytes": audio_size,
+                "audio_url": f"/api/projects/{project_id}/tts/audio",
+                "sections": [
+                    {
+                        "order": sec["order"],
+                        "filename": sec["filename"],
+                        "target_start_seconds": sec["target_start_seconds"],
+                        "target_duration_seconds": sec["target_duration_seconds"],
+                        "actual_duration_seconds": sec["actual_duration_seconds"],
+                        "text_length": sec["text_length"],
+                        "heading": sec.get("heading", ""),
+                    }
+                    for sec in section_results
+                ],
+            }
+        else:
+            # ---- Single-file mode (legacy / full_movie) ----
+            generate_audio(text, payload.voice, payload.rate, payload.pitch, narration_path)
+            audio_size = narration_path.stat().st_size
+            result = {
+                "mode": "single",
+                "voice": payload.voice,
+                "rate": payload.rate,
+                "pitch": payload.pitch,
+                "text_length": len(text),
+                "audio_filename": narration_path.name,
+                "audio_size_bytes": audio_size,
+                "audio_url": f"/api/projects/{project_id}/tts/audio",
+            }
     except Exception as e:
         job.status = "failed"
         job.error_message = str(e)
@@ -769,17 +982,6 @@ def tts_project(project_id: int, payload: TTSRequest, db: Session = Depends(get_
         project.updated_at = datetime.utcnow()
         db.commit()
         raise HTTPException(500, f"TTS failed: {e}")
-
-    audio_size = audio_path.stat().st_size
-    result = {
-        "voice": payload.voice,
-        "rate": payload.rate,
-        "pitch": payload.pitch,
-        "text_length": len(text),
-        "audio_filename": audio_path.name,
-        "audio_size_bytes": audio_size,
-        "audio_url": f"/api/projects/{project_id}/tts/audio",
-    }
 
     job.status = "completed"
     job.result_json = json.dumps(result)
@@ -795,7 +997,6 @@ def tts_project(project_id: int, payload: TTSRequest, db: Session = Depends(get_
         "tts": result,
         "daily_tts_generations": _daily_tts_count(db),
     }
-
 
 @app.get("/api/projects/{project_id}/tts")
 def get_tts(project_id: int, db: Session = Depends(get_db)):
@@ -1451,3 +1652,49 @@ def storage_cleanup(payload: dict, db: Session = Depends(get_db)):
         "failed": failed,
         "manifest_count_after": manifest.get("count"),
     }
+
+
+# ---------- Per-section TTS endpoints (B1-exact mode) ----------
+
+@app.get("/api/projects/{project_id}/tts/sections")
+def get_tts_sections(project_id: int, db: Session = Depends(get_db)):
+    """Return list of section metadata from the latest TTS job (section mode only)."""
+    job = (
+        db.query(Job)
+        .filter(Job.project_id == project_id, Job.step_name == "tts")
+        .order_by(Job.id.desc())
+        .first()
+    )
+    if not job or not job.result_json:
+        raise HTTPException(404, "No TTS yet for this project")
+    result = json.loads(job.result_json)
+    if result.get("mode") != "sections":
+        raise HTTPException(
+            404,
+            "TTS was generated in single-file mode — no sections available. "
+            "Regenerate the script in clip-synced mode (with timing) first.",
+        )
+    return {
+        "project_id": project_id,
+        "mode": "sections",
+        "sections": result.get("sections", []),
+    }
+
+
+@app.get("/api/projects/{project_id}/tts/section/{order}")
+def get_tts_section_audio(project_id: int, order: int, db: Session = Depends(get_db)):
+    """Serve an individual section MP3 (B1-exact mode)."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(404, "Project not found")
+    path = (
+        Path(__file__).resolve().parent.parent
+        / "uploads" / f"project_{project_id}" / "sections" / f"section_{order}.mp3"
+    )
+    if not path.exists():
+        raise HTTPException(404, f"Section {order} audio not found")
+    return FileResponse(
+        path,
+        media_type="audio/mpeg",
+        filename=f"section-{order}-project-{project_id}.mp3",
+    )
