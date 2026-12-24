@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-24T17:38:05.254752+00:00",
-  "count": 1,
+  "generated_at": "2026-12-24T19:09:12.346242+00:00",
+  "count": 2,
   "videos": [
     {
       "project_id": 15,
       "movie_title": "Wildwood (2026)",
       "title": "Wildwood (2026) \u2014 Full Movie Recap",
       "description": "After her infant brother is abducted by a murder of crows, a teenager named Prue McKeel enters a magical, hidden forest on the edge of Portland to rescue him, only to find herself embroiled in a brewing civil war.\n\n\ud83c\udfac Wildwood (2026) \u00b7 Animation, Fantasy, Adventure\nDirector: Travis Knight\nStarring: Peyton Elizabeth Lee, Jacob Tremblay, Carey Mulligan, Mahershala Ali, Richard E. Grant\nRating: 8.264/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_15/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T173805Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ed01e62805365b1e9ad9ef92aa93a29fd8dfd3ac91f4e90f79389a3acedc1d88",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_15/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T190912Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2d99e25f7e9bcc3cf4a6372ee5daa2c7fefb64a6512b61c93dc02d52995d9863",
       "file_size_bytes": 22774471,
       "duration_seconds": 180.02322,
       "uploaded_at": "2026-12-24T06:35:04.672694",
@@ -21,7 +21,7 @@
           "page": "https://incompetech.com",
           "duration": 247,
           "attribution": "\"Call to Adventure\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_15/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T173805Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=bacaa1b8b3f572124cc6723584ad65aade7e664c0f27d35ac3e3c94cfd6b3944"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_15/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T190912Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=09c5c6ebfbf59ca66f77ff1b06c560bf8b21baf48ac36d2dbbca4f1e58e53792"
         },
         {
           "title": "At Launch",
@@ -32,7 +32,7 @@
           "page": "https://incompetech.com",
           "duration": 185,
           "attribution": "\"At Launch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_15/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T173805Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e3a1b8b39eadc629f1ace948898fbfd84ff8c06c9f08209756e8d00018132de3"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_15/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T190912Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=cbab02aa057f5a0f803a5bdfc26c6eb9c9486ca050ebcdf07d97f4baacb61f22"
         },
         {
           "title": "Crusade - Heavy Industry",
@@ -43,7 +43,52 @@
           "page": "https://incompetech.com",
           "duration": 557,
           "attribution": "\"Crusade - Heavy Industry\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_15/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T173805Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2b13547a52945c8e49c69b77de9e1b672f8dbddbea8fe0b0c70d68b4d146ecf3"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_15/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T190912Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=1c1e25a233f029d777e85d141425f6017258761e54fc4b01fdf23494b70497d0"
+        }
+      ]
+    },
+    {
+      "project_id": 16,
+      "movie_title": "Street Fighter (2026)",
+      "title": "Street Fighter (2026) \u2014 Full Movie Recap",
+      "description": "Estranged martial arts brothers Ryu and Ken Masters must reunite with Interpol agent Chun-Li to dismantle M. Bison's criminal empire during a high-stakes global tournament.\n\n\ud83c\udfac Street Fighter (2026) \u00b7 Action, Fantasy\nDirector: Kitao Sakurai\nStarring: Andrew Koji, Noah Centineo, Callina Liang, David Dastmalchian, Andrew Schulz\nRating: 6.549/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_16/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T190912Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d89a8da49434e8f02e376ae263392b45505b735140efa985535b5ff74d579b7c",
+      "file_size_bytes": 18099670,
+      "duration_seconds": 180.203,
+      "uploaded_at": "2026-12-24T19:01:00.953686",
+      "music_candidates": [
+        {
+          "title": "Black Vortex",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 170,
+          "attribution": "\"Black Vortex\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_16/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T190912Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7146c41cd8605dab1597b4485dbd65f3f50a137a318b0510643984a1d9ecd672"
+        },
+        {
+          "title": "Call to Adventure",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 247,
+          "attribution": "\"Call to Adventure\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_16/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T190912Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=4528b1171770deb1fc18f4b321afebd0d2e8220229bf9e8692d2621eb2007522"
+        },
+        {
+          "title": "Mechanolith",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 55,
+          "attribution": "\"Mechanolith\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_16/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261224%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261224T190912Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e72930d2c1671b3d9f1be38d0233db957956db641fcf920f837c8dcd0aad980b"
         }
       ]
     }
