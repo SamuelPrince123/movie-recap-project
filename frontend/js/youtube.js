@@ -270,6 +270,7 @@ function serializeItem(it) {
     musicName: it.music ? it.music.name : null,
     musicMimeType: it.music ? it.music.type : null,
     musicVolume: it.musicVolume ?? 30,
+    musicCandidates: it.musicCandidates || [],
   };
 }
 
@@ -292,6 +293,7 @@ function deserializeItem(s) {
       ? new File([s.musicBlob], s.musicName || "music.mp3", { type: s.musicMimeType || "audio/mpeg" })
       : null,
     musicVolume: s.musicVolume ?? 30,
+    musicCandidates: s.musicCandidates || [],
   };
 }
 
@@ -365,6 +367,10 @@ function renderItem(it) {
       <button class="ud-btn sm rm">Remove video</button>
     </div>
     <div class="ud-err e2"></div>
+    <div class="music-candidates-panel ud-hide" style="margin-top:10px;">
+      <div style="font-weight:600;margin-bottom:6px;">🎵 Suggested music (pick one, or use your own below)</div>
+      <div class="mc-list"></div>
+    </div>
     <div class="music-row" style="margin-top:10px;">
       <div class="ud-actions">
         <label class="ud-btn sm" style="margin:0;cursor:pointer;">
@@ -458,6 +464,129 @@ function renderItem(it) {
 
   if (it.thumb) restoreThumbVisual(it);
   if (it.music) restoreMusicVisual(it);
+
+  // Render cloud music candidates if present
+  const mcPanel = q(".music-candidates-panel");
+  const mcList = q(".mc-list");
+  if (it.musicCandidates && it.musicCandidates.length > 0 && mcPanel && mcList) {
+    mcPanel.classList.remove("ud-hide");
+    it._mcAudio = null;
+    it._mcPlayingIdx = null;
+    it.musicCandidates.forEach((mc, idx) => {
+      const row = document.createElement("div");
+      row.className = "mini-card";
+      row.style.padding = ".5rem .75rem";
+      row.style.marginBottom = ".4rem";
+      const dur = mc.duration ? fmtDur(mc.duration) : "";
+      row.innerHTML = `
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div style="flex:1;min-width:180px;">
+            <div><strong>${esc(mc.title)}</strong> <span class="muted">— ${esc(mc.artist)}</span></div>
+            <div class="muted" style="font-size:.8rem;">${esc(mc.license)}${dur ? " · " + dur : ""}${mc.source ? " · " + esc(mc.source) : ""}</div>
+          </div>
+          <button class="ud-btn sm mc-play" data-idx="${idx}">▶ Play</button>
+          <button class="ud-btn sm mc-use" data-idx="${idx}">Use this</button>
+        </div>`;
+      row.querySelector(".mc-play").onclick = (ev) => {
+        ev.stopPropagation();
+        toggleMcPreview(it, idx, row);
+      };
+      row.querySelector(".mc-use").onclick = (ev) => {
+        ev.stopPropagation();
+        useCloudMusic(it, idx, row);
+      };
+      mcList.appendChild(row);
+    });
+  }
+}
+
+// ---------- Music candidate handlers ----------
+
+function toggleMcPreview(it, idx, row) {
+  const mc = it.musicCandidates[idx];
+  if (!mc || !mc.url) return;
+
+  if (it._mcAudio) {
+    try { it._mcAudio.pause(); } catch (_) {}
+    it._mcAudio = null;
+  }
+  if (it._mcPlayingIdx === idx) {
+    it._mcPlayingIdx = null;
+    row.querySelector(".mc-play").textContent = "▶ Play";
+    return;
+  }
+
+  const audio = new Audio(mc.url);
+  audio.volume = 0.7;
+  audio.play().catch((err) => {
+    toast("Could not preview: " + (err.message || err.name));
+  });
+  audio.onended = () => {
+    row.querySelector(".mc-play").textContent = "▶ Play";
+    if (it._mcPlayingIdx === idx) it._mcPlayingIdx = null;
+  };
+  it._mcAudio = audio;
+  it._mcPlayingIdx = idx;
+  row.querySelector(".mc-play").textContent = "■ Stop";
+  it.el.querySelectorAll(".mc-play").forEach((btn) => {
+    if (btn !== row.querySelector(".mc-play")) btn.textContent = "▶ Play";
+  });
+}
+
+async function useCloudMusic(it, idx, row) {
+  const mc = it.musicCandidates[idx];
+  if (!mc || !mc.url) { toast("No URL for this track."); return; }
+
+  const useBtn = row.querySelector(".mc-use");
+  useBtn.disabled = true;
+  useBtn.textContent = "Fetching…";
+
+  if (it._mcAudio) { try { it._mcAudio.pause(); } catch (_) {} it._mcAudio = null; }
+  it._mcPlayingIdx = null;
+  it.el.querySelectorAll(".mc-play").forEach((btn) => { btn.textContent = "▶ Play"; });
+
+  try {
+    const res = await fetch(mc.url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const blob = await res.blob();
+    const file = new File([blob], `${mc.title.replace(/[^a-z0-9]/gi, "_")}.mp3`, {
+      type: "audio/mpeg",
+      lastModified: Date.now(),
+    });
+
+    it.music = file;
+    if (!it.musicVolume) it.musicVolume = 30;
+    if (it.musicUrl) URL.revokeObjectURL(it.musicUrl);
+    it.musicUrl = URL.createObjectURL(file);
+
+    if (it.musicAudio) {
+      it.musicAudio.src = it.musicUrl;
+      it.musicAudio.volume = it.musicVolume / 100;
+      it.musicAudio.loop = true;
+      it.musicAudio.load();
+    }
+
+    restoreMusicVisual(it);
+
+    const vEl = it.el.querySelector("video");
+    if (vEl && !vEl.paused && it.musicAudio) {
+      it.musicAudio.play().catch((err) => console.warn("music play failed:", err));
+    }
+
+    persistUpdate(it.id, {
+      musicBlob: file,
+      musicName: file.name,
+      musicMimeType: "audio/mpeg",
+      musicVolume: it.musicVolume,
+    });
+
+    useBtn.textContent = "✓ In use";
+    toast("Music selected. Use the volume slider to adjust.");
+  } catch (e) {
+    useBtn.disabled = false;
+    useBtn.textContent = "Use this";
+    toast("Failed: " + (e.message || e));
+  }
 }
 
 function restoreThumbVisual(it) {
@@ -1034,6 +1163,7 @@ async function addFromCloud(v, row) {
       status: "waiting",
       offset: 0,
       session: null,
+      musicCandidates: Array.isArray(v.music_candidates) ? v.music_candidates : [],
     };
     queue.push(it);
     renderItem(it);

@@ -226,3 +226,11 @@ select + .field-label { margin-top: 1rem; }
   font-size: .85rem;
 }
 .btn-small:hover { background: #2563eb; }
+
+
+/* Music candidates (from cloud) */
+.music-candidates-panel .mc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
