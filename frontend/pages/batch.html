@@ -36,6 +36,19 @@
         Your browser will ask for permission to read the folder. Nothing is uploaded until you click
         "Start Batch". Only video files (mp4, mov, mkv, avi, webm, etc.) are detected.
       </p>
+      <div style="margin-bottom:.75rem;padding:.6rem .75rem;background:#0f172a;border:1px solid #475569;border-radius:.4rem;">
+        <label for="default-year-input" style="font-weight:600;font-size:.9rem;">Default year</label>
+        <p class="muted" style="margin:.25rem 0 .5rem;font-size:.8rem;">
+          Auto-applied to any file where the year isn't in the filename. Saved on the backend — same on mobile & desktop until you change it.
+        </p>
+        <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="default-year-input" maxlength="4" placeholder="2026"
+            style="width:90px;padding:.4rem .6rem;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:.25rem;font-size:1rem;">
+          <button id="clear-default-year" class="btn-small" type="button">Clear</button>
+          <span id="default-year-msg" class="muted" style="font-size:.82rem;"></span>
+        </div>
+      </div>
+
       <label class="button-like" style="cursor:pointer;display:inline-block;">
         📁 Choose Folder
         <input type="file" id="folder-input" webkitdirectory multiple style="display:none;">

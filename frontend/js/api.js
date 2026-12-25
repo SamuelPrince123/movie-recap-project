@@ -95,6 +95,11 @@ window.api = {
     method: "PUT",
     body: JSON.stringify({ wpm }),
   }),
+  getBatchDefaultYear: () => apiRequest("/api/settings/batch_default_year"),
+  setBatchDefaultYear: (year) => apiRequest("/api/settings/batch_default_year", {
+    method: "PUT",
+    body: JSON.stringify({ year }),
+  }),
   storageCleanup: (payload) => apiRequest("/api/storage/cleanup", {
     method: "POST",
     body: JSON.stringify(payload),

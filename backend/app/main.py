@@ -1782,3 +1782,23 @@ def set_script_wpm(payload: dict):
     wpm = max(1.5, min(5.0, wpm))
     set_setting("script_wpm", wpm)
     return {"wpm": wpm, "message": "saved"}
+
+
+@app.get("/api/settings/batch_default_year")
+def get_batch_default_year():
+    """Get the persisted default year for batch import."""
+    from backend.app.settings_store import get_setting
+    return {"year": str(get_setting("batch_default_year", "") or "")}
+
+
+@app.put("/api/settings/batch_default_year")
+def set_batch_default_year(payload: dict):
+    """Set the persisted default year. Empty string = cleared."""
+    from backend.app.settings_store import set_setting
+    year = str(payload.get("year", "") or "").strip()
+    if year:
+        if not year.isdigit() or len(year) != 4 or not (1900 <= int(year) <= 2100):
+            raise HTTPException(400, "Year must be a 4-digit year (1900-2100) or empty")
+    set_setting("batch_default_year", year)
+    return {"year": year, "message": "saved"}
+

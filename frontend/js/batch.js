@@ -10,6 +10,11 @@ const startBatchBtn = document.getElementById("start-batch-btn");
 const autoAnalyzeCheck = document.getElementById("auto-analyze-check");
 const batchProgress = document.getElementById("batch-progress");
 const batchLog = document.getElementById("batch-log");
+const defaultYearInput = document.getElementById("default-year-input");
+const clearDefaultYearBtn = document.getElementById("clear-default-year");
+const defaultYearMsg = document.getElementById("default-year-msg");
+
+let currentDefaultYear = "";
 
 let detectedFiles = [];
 let batchRunning = false;
@@ -105,11 +110,21 @@ folderInput.addEventListener("change", (e) => {
     return;
   }
 
-  detectedFiles = videos.map((f) => ({
-    name: f.name,
-    file: f,
-    ...parseFilename(f.name),
-  }));
+  detectedFiles = videos.map((f) => {
+    const parsed = parseFilename(f.name);
+    let year, yearSource;
+    if (parsed.year) {
+      year = parsed.year;
+      yearSource = "filename";
+    } else if (currentDefaultYear) {
+      year = currentDefaultYear;
+      yearSource = "default";
+    } else {
+      year = "";
+      yearSource = "empty";
+    }
+    return { name: f.name, file: f, ...parsed, year, yearSource };
+  });
 
   // Sort: year ascending, then title
   detectedFiles.sort((a, b) => {
@@ -179,7 +194,9 @@ function renderFiles() {
   });
   filesTbody.querySelectorAll(".batch-year").forEach((el) => {
     el.addEventListener("input", () => {
-      detectedFiles[parseInt(el.dataset.idx, 10)].year = el.value.trim();
+      const idx = parseInt(el.dataset.idx, 10);
+      detectedFiles[idx].year = el.value.trim();
+      detectedFiles[idx].yearSource = "user";
     });
   });
   filesTbody.querySelectorAll(".batch-remove").forEach((el) => {
@@ -305,3 +322,76 @@ async function startBatch() {
 }
 
 startBatchBtn.addEventListener("click", startBatch);
+
+// ---------- Default year (persisted to backend, shared across devices) ----------
+
+async function loadDefaultYearFromBackend() {
+  try {
+    const r = await window.api.getBatchDefaultYear();
+    if (r && typeof r.year === "string") {
+      currentDefaultYear = r.year;
+      if (defaultYearInput) defaultYearInput.value = r.year;
+    }
+  } catch (e) {
+    console.warn("loadDefaultYear failed:", e);
+  }
+}
+
+async function saveDefaultYear(val) {
+  const clean = String(val || "").replace(/\D/g, "").slice(0, 4);
+  if (clean && (clean.length !== 4 || parseInt(clean, 10) < 1900 || parseInt(clean, 10) > 2100)) {
+    if (defaultYearMsg) {
+      defaultYearMsg.textContent = "Year must be 4 digits (1900-2100) or empty";
+      defaultYearMsg.style.color = "#fca5a5";
+    }
+    return;
+  }
+  if (defaultYearMsg) {
+    defaultYearMsg.textContent = "Saving…";
+    defaultYearMsg.style.color = "";
+  }
+  try {
+    await window.api.setBatchDefaultYear(clean);
+    const previous = currentDefaultYear;
+    currentDefaultYear = clean;
+    if (defaultYearMsg) {
+      defaultYearMsg.textContent = clean ? `Saved ${clean} — persists across devices.` : "Cleared.";
+      defaultYearMsg.style.color = "#4cd6a0";
+      setTimeout(() => { defaultYearMsg.textContent = ""; defaultYearMsg.style.color = ""; }, 2500);
+    }
+    // Update detected files that came from "default" or "empty" — NOT "filename" or "user"
+    if (detectedFiles.length > 0) {
+      let updated = 0;
+      detectedFiles.forEach((f) => {
+        if (f.yearSource === "default" || f.yearSource === "empty") {
+          f.year = clean;
+          f.yearSource = clean ? "default" : "empty";
+          updated++;
+        }
+      });
+      if (updated > 0) renderFiles();
+    }
+  } catch (e) {
+    if (defaultYearMsg) {
+      defaultYearMsg.textContent = "Save failed: " + e.message;
+      defaultYearMsg.style.color = "#ff7b7b";
+    }
+  }
+}
+
+if (defaultYearInput) {
+  defaultYearInput.addEventListener("input", () => {
+    const clean = defaultYearInput.value.replace(/\D/g, "").slice(0, 4);
+    defaultYearInput.value = clean;
+    // Save immediately when 4 digits or empty
+    if (clean === "" || clean.length === 4) saveDefaultYear(clean);
+  });
+  loadDefaultYearFromBackend();
+}
+
+if (clearDefaultYearBtn) {
+  clearDefaultYearBtn.addEventListener("click", () => {
+    if (defaultYearInput) defaultYearInput.value = "";
+    saveDefaultYear("");
+  });
+}
