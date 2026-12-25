@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-25T05:55:59.771217+00:00",
-  "count": 4,
+  "generated_at": "2026-12-25T06:06:51.129013+00:00",
+  "count": 6,
   "videos": [
     {
       "project_id": 18,
       "movie_title": "Steps (2026)",
       "title": "Steps (2026) \u2014 Full Movie Recap",
       "description": "After being blamed for a magical disaster at the Royal Ball, a misunderstood stepsister must team up with Cinderella to save the kingdom and rewrite their fractured fairy-tale history.\n\n\ud83c\udfac Steps (2026) \u00b7 Animation, Family, Comedy, Adventure, Fantasy\nDirector: Alyce Tzue, John Ripa\nStarring: Ali Wong, Amanda Seyfried, Stephanie Hsu, Nikki Glaser, Daniel Radcliffe\nRating: 7.454/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_18/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=1244d02dd86806b0b74986b628d48e40e4ff6a9358be3b9be2a40859545a5df8",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_18/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=1a776632f2419a67f2aa4dd9be521b51ea20c97972a2b0a124082dc0ec57a334",
       "file_size_bytes": 17490639,
       "duration_seconds": 180.02322,
       "uploaded_at": "2026-12-24T19:48:54.921741",
@@ -21,7 +21,7 @@
           "page": "https://incompetech.com",
           "duration": 94,
           "attribution": "\"Senbazuru\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a51bbd1301fa8a53368bacaea2da33bf4f5a30fc9a3861fabc7b2c79d567192f"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c5a0a976e11686910f41fcfb0d34f3fdb58ba3f839796f8fd21d995d5a8ca6ed"
         },
         {
           "title": "Finding Movement",
@@ -32,7 +32,7 @@
           "page": "https://incompetech.com",
           "duration": 116,
           "attribution": "\"Finding Movement\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=9e1f8c45e4d1c1df90c611516ca4036eb0a3057854317f8fd2d282fe10692cdc"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2f3efccc346e6e04959a5aedfb3304db4fe756ba1165e3940ff269edd5672b79"
         },
         {
           "title": "At Launch",
@@ -43,7 +43,7 @@
           "page": "https://incompetech.com",
           "duration": 185,
           "attribution": "\"At Launch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=cb3d145a1b19976f71ddfea2456ffb7d3f19e478fd6003a727f995769d924969"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d0e337303da04425fe6bebcc6b83efbcd0c7754ff5bd0b97c2c1a3c614742c83"
         }
       ]
     },
@@ -52,7 +52,7 @@
       "movie_title": "Wildwood (2026)",
       "title": "Wildwood (2026) \u2014 Full Movie Recap",
       "description": "After her baby brother is abducted by a murder of crows, a teenager named Prue McKeel ventures into a hidden, magical forest called Wildwood to rescue him, becoming embroiled in a dangerous civil war.\n\n\ud83c\udfac Wildwood (2026) \u00b7 Animation, Fantasy, Adventure\nDirector: Travis Knight\nStarring: Peyton Elizabeth Lee, Jacob Tremblay, Carey Mulligan, Mahershala Ali, Richard E. Grant\nRating: 8.3/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_19/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=b8ae7afd644f22ef25ec1598f913c7fb2521611d184ec706c95b38870de7412a",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_19/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=17377fbec726890af0c0d31a84d77f4ecedb625be858847ddf2db643fb2c4b0f",
       "file_size_bytes": 22781171,
       "duration_seconds": 180.02322,
       "uploaded_at": "2026-12-25T05:30:42.232377",
@@ -66,7 +66,7 @@
           "page": "https://incompetech.com",
           "duration": 247,
           "attribution": "\"Call to Adventure\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_19/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=6ac49984d972a4ecab0526255c6b9ec6b0315c98451dabcedb8096c2e7c68fb8"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_19/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=4aa8f04f06f0e8ca5c5fe0cbaa76d021ba18ba2cada7a649e28e8e0a8c0e606b"
         },
         {
           "title": "At Launch",
@@ -77,7 +77,7 @@
           "page": "https://incompetech.com",
           "duration": 185,
           "attribution": "\"At Launch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_19/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=36a409b61b6437dfa872cd6e4735174d412745251f821dd1c790662814128270"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_19/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=b7fa9c0fbcdab6274657e91025c8a67ce5655a675350a3c20e6437dbb0029396"
         },
         {
           "title": "Crusade - Heavy Industry",
@@ -88,7 +88,7 @@
           "page": "https://incompetech.com",
           "duration": 557,
           "attribution": "\"Crusade - Heavy Industry\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_19/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=9b07834e9e350d91c8f49c17f578609a015cdac808d0b90a3c47ffa15f42c794"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_19/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=3972a1f1dd405a74eb6c402961e5168707e1877cbe88bf4f3d657552680a361a"
         }
       ]
     },
@@ -97,7 +97,7 @@
       "movie_title": "Steps (2026)",
       "title": "Steps (2026) \u2014 Full Movie Recap",
       "description": "After being blamed for magical mischief at a royal ball, a misunderstood stepsister must team up with Cinderella and a troll to save their kingdom and rewrite their fractured fairytale ending.\n\n\ud83c\udfac Steps (2026) \u00b7 Animation, Family, Comedy, Adventure, Fantasy\nDirector: Alyce Tzue, John Ripa\nStarring: Ali Wong, Amanda Seyfried, Stephanie Hsu, Nikki Glaser, Daniel Radcliffe\nRating: 7.5/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_20/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=98cb4fdc9b917b9619a164d5ea6cdabf290675aea3d6d3aa6adf70fda0d07a32",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_20/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2a1a1d9bbf6ae1f90f81f1e8fb329da6f6d33be51ee459ab0db0bede4fbf2518",
       "file_size_bytes": 17402232,
       "duration_seconds": 180.02322,
       "uploaded_at": "2026-12-25T05:37:46.836037",
@@ -111,7 +111,7 @@
           "page": "https://incompetech.com",
           "duration": 94,
           "attribution": "\"Senbazuru\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_20/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=fdaac84fdc192c1de512f47b51be8d44fca3d4444d6b891df4f8d60e297ddb01"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_20/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=42060e6337fa3c8a1cf5dabf75f5e6f48489cbe5f552bd0c5a58b2c0a7e9699a"
         },
         {
           "title": "Finding Movement",
@@ -122,7 +122,7 @@
           "page": "https://incompetech.com",
           "duration": 116,
           "attribution": "\"Finding Movement\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_20/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=14377b39b8bbe66a3b017b7c10f6a38dc3108b9c4a415009f4427d4574f4aa37"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_20/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=125e9abbf0768756aa5336a3a163f97949ebf5a57510b8ed3a63772b89e8000e"
         },
         {
           "title": "At Launch",
@@ -133,7 +133,52 @@
           "page": "https://incompetech.com",
           "duration": 185,
           "attribution": "\"At Launch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_20/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=dfebb22a84609cdd658e3f58a4f2493f986c5bea06e57dbbb869882df2479dbe"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_20/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=bfc2f3c2fd345d8bbb46af9b081943e5c8f91e73b7163d5ca269b50cf564b171"
+        }
+      ]
+    },
+    {
+      "project_id": 21,
+      "movie_title": "Street Fighter (2026)",
+      "title": "Street Fighter (2026) \u2014 Full Movie Recap",
+      "description": "Estranged martial artists Ryu and Ken Masters must reunite to stop the dictator M. Bison and his criminal organization Shadaloo during a deadly international tournament.\n\n\ud83c\udfac Street Fighter (2026) \u00b7 Action, Fantasy\nDirector: Kitao Sakurai\nStarring: Andrew Koji, Noah Centineo, Callina Liang, David Dastmalchian, Andrew Schulz\nRating: 6.5/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_21/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=be6c051a90117aa85c7a9debef3246f733fdc8f8ad5ab9eaacc55d233b20c3b9",
+      "file_size_bytes": 18130458,
+      "duration_seconds": 180.203,
+      "uploaded_at": "2026-12-25T05:51:43.937777",
+      "music_candidates": [
+        {
+          "title": "Black Vortex",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 170,
+          "attribution": "\"Black Vortex\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_21/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=6321af2458c44be8d49b4bf0bd25428194b0b8c8f6db754188c7863d6217491d"
+        },
+        {
+          "title": "Call to Adventure",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 247,
+          "attribution": "\"Call to Adventure\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_21/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=bc035fdafb8e7d511d4d9dd4805a23076918cccc9cd1cd2ec330588141b5ddeb"
+        },
+        {
+          "title": "Mechanolith",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 55,
+          "attribution": "\"Mechanolith\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_21/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=392f3f62bcbf14609705661f7779b27634cc57b0b33ef9a27c048897a546b15b"
         }
       ]
     },
@@ -142,7 +187,7 @@
       "movie_title": "The Gallerist (2026)",
       "title": "The Gallerist (2026) \u2014 Full Movie Recap",
       "description": "A desperate art gallery director attempts to save her career by passing off the corpse of a social media influencer as a provocative new sculpture at Art Basel Miami.\n\n\ud83c\udfac The Gallerist (2026) \u00b7 Comedy, Drama\nDirector: Cathy Yan\nStarring: Natalie Portman, Jenna Ortega, Catherine Zeta-Jones, Zach Galifianakis, Charli xcx\nRating: 6.07/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_22/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e5a9b593ffbd069eba60f69f4a77fdf2a1304b9547b73fdedd02dd28ed172a59",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_22/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0c4fe8964a7009f8d5d79d5d6f5d590961f40b6a3bc07a7e9b28c929aee032bf",
       "file_size_bytes": 16201900,
       "duration_seconds": 180.02322,
       "uploaded_at": "2026-12-25T05:49:15.068855",
@@ -156,7 +201,7 @@
           "page": "https://incompetech.com",
           "duration": 104,
           "attribution": "\"Egmont Overture Finale\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_22/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=3861c339551d27963b83ac2d56502f090021ba61a270efd3eb605f576f20bae8"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_22/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e67ffe9bf5b66489599e5772a46c863fa999e1b1f7b954b988f60dc9b83138aa"
         },
         {
           "title": "I used to talk to you all the time (even though I was alone)",
@@ -167,7 +212,7 @@
           "page": "https://archive.org/details/mt008",
           "duration": 814,
           "attribution": "\"I used to talk to you all the time (even though I was alone)\" by Doc & Lena Selyanina (CC BY) https://archive.org/details/mt008 | License: http://creativecommons.org/licenses/by/2.5/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_22/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=71f41b9f1b8e2962b9be75724b917a08303b4c77b975bec49dc94c59b06268ed"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_22/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=5cd07bc8fe4ea92e276133a068b135dc7dd7f8090298a7fdcf2d00aa2fa79b96"
         },
         {
           "title": "Egmont Overture",
@@ -178,7 +223,30 @@
           "page": "https://incompetech.com",
           "duration": 546,
           "attribution": "\"Egmont Overture\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_22/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T055559Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=96b931ef581e9579f30009b1211406d73939c305937ed8b3431e2298bddd3eae"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_22/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ebda7a9714addfe17dd3215d0b859374db1babc1dbb38ec6a369641e54240ef8"
+        }
+      ]
+    },
+    {
+      "project_id": 23,
+      "movie_title": "The Beast (2026)",
+      "title": "The Beast (2026) \u2014 Full Movie Recap",
+      "description": "When a coordinated terrorist coup strikes a summit in Madrid, the U.S. President must utilize the classified offensive capabilities of his armored limousine to survive and protect the nation.\n\n\ud83c\udfac The Beast (2026) \u00b7 Action, Thriller\nDirector: Renny Harlin\nStarring: Samuel L. Jackson, Joel Kinnaman, Guy Burnet, Eoin Macken, LaTanya Richardson Jackson\nRating: 5.019/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_23/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=b467977d9fd84eac9779f119977a3ae8de7f9af86ec1431c36a19837e52f17d9",
+      "file_size_bytes": 17448992,
+      "duration_seconds": 180.02322,
+      "uploaded_at": "2026-12-25T05:55:15.076035",
+      "music_candidates": [
+        {
+          "title": "Rynos Theme",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 186,
+          "attribution": "\"Rynos Theme\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_23/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261225%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261225T060651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0025659badfaeab1768093fb3491b436a13fbabbae2fa265e532f90d7ff88be7"
         }
       ]
     }
