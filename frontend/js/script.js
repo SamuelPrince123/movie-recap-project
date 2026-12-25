@@ -13,6 +13,7 @@ const copyBtn = document.getElementById("copy-btn");
 const downloadBtn = document.getElementById("download-btn");
 const saveMsg = document.getElementById("save-msg");
 const modeSelect = document.getElementById("script-mode");
+const wpmSelect = document.getElementById("script-wpm");
 
 // Persist the chosen script mode in localStorage so it survives refresh
 const SCRIPT_MODE_KEY = "script_mode_pref";
@@ -142,10 +143,13 @@ generateBtn.addEventListener("click", async () => {
   const chosenMode = modeSelect ? modeSelect.value : "full_movie";
   const modeLabel = chosenMode === "clip_synced" ? "clip-synced" : "full-movie";
   generateMsg.textContent = `Generating ${modeLabel} script… 20–60 seconds. Uses 1 Gemini call.`;
+  const chosenWpm = wpmSelect ? parseFloat(wpmSelect.value) : null;
   try {
-    const res = await window.api.generateScript(currentProjectId, chosenMode);
+    const res = await window.api.generateScript(currentProjectId, chosenMode, chosenWpm);
     const usedMode = (res.script && res.script.mode) || chosenMode;
-    generateMsg.textContent = `✅ ${usedMode === "clip_synced" ? "Clip-synced" : "Full-movie"} script generated.`;
+    const usedWpm = res.script && res.script.validation && res.script.validation.wpm_used;
+    const wpmTag = usedWpm ? ` @ ${usedWpm.toFixed(2)} w/s` : (chosenWpm ? ` @ ${chosenWpm} w/s` : "");
+    generateMsg.textContent = `✅ ${usedMode === "clip_synced" ? "Clip-synced" : "Full-movie"} script generated${wpmTag}.`;
     showScript(res.script);
   } catch (e) {
     generateMsg.textContent = `❌ ${e.message}`;
@@ -199,3 +203,44 @@ downloadBtn.addEventListener("click", () => {
 });
 
 loadProjects();
+
+// ---------- wpm setting sync with backend (persists across devices) ----------
+
+async function loadWpmFromBackend() {
+  try {
+    const r = await window.api.getWpm();
+    if (r && typeof r.wpm === "number" && wpmSelect) {
+      // Find closest option
+      const opts = [...wpmSelect.options].map(o => parseFloat(o.value));
+      const closest = opts.reduce((a, b) => Math.abs(b - r.wpm) < Math.abs(a - r.wpm) ? b : a);
+      wpmSelect.value = String(closest);
+    }
+  } catch (e) {
+    console.warn("loadWpm failed:", e);
+  }
+}
+
+if (wpmSelect) {
+  wpmSelect.addEventListener("change", async () => {
+    const wpm = parseFloat(wpmSelect.value);
+    try {
+      await window.api.setWpm(wpm);
+      const wpmHint = document.getElementById("wpm-hint");
+      if (wpmHint) {
+        wpmHint.textContent = `Saved ${wpm.toFixed(2)} w/s — persists across devices. Lower = silence gaps, higher = slight speedup.`;
+        wpmHint.style.color = "#4cd6a0";
+        setTimeout(() => { wpmHint.style.color = ""; }, 2500);
+      }
+    } catch (e) {
+      console.error("saveWpm failed:", e);
+      const wpmHint = document.getElementById("wpm-hint");
+      if (wpmHint) {
+        wpmHint.textContent = "Failed to save: " + e.message;
+        wpmHint.style.color = "#ff7b7b";
+      }
+    }
+  });
+  // Load persisted value on page open
+  loadWpmFromBackend();
+}
+

@@ -215,16 +215,6 @@ Voice is CONTINUOUS from 0s to clip_duration. Never leave silent sections.
 Start with 1-2 short sentences introducing the movie title and characters
 currently on screen.
 
-SPECIAL RULE FOR SECTION 2 (scene 2):
-- Section 2's narration MUST be DELIBERATELY SHORT — only 6-8 words (3-4 seconds spoken).
-- This creates an intentional ~6-7 second gap that plays original audio
-  (dialogue, ambient, sound effects from the clip).
-- Do NOT write full-length narration for section 2. Section 2 is a
-  "short narration + original audio gap" beat.
-- Example: "Suddenly, a wolf in uniform appears in the forest." (9 words, ~4.5s)
-- All other sections (1, 3, 4, ..., 18): write ~20 words each (~10 seconds
-  spoken) as normal.
-
 CONTENT RULES:
 - Describe what's happening in each scene (in the human voice).
 - Use storyline context during gaps to fill — never invent scenes.
@@ -271,7 +261,7 @@ def _format_storyline_for_prompt(storyline: dict) -> str:
     return "\n".join(parts)
 
 
-def _format_clip_scenes_for_prompt(analysis: dict, storyline: dict, clip_duration: float = None) -> str:
+def _format_clip_scenes_for_prompt(analysis: dict, storyline: dict, clip_duration: float = None, wpm: float = 2.8) -> str:
     """List clip scenes with explicit timestamps + GAPS + context from storyline."""
     parts = []
 
@@ -315,7 +305,7 @@ def _format_clip_scenes_for_prompt(analysis: dict, storyline: dict, clip_duratio
 
     parts.append(f"CLIP TOTAL DURATION: {clip_total}s")
     parts.append(f"TARGET NARRATION DURATION: {safe_target}s (must EQUAL the clip total)")
-    parts.append(f"Target word count: approximately {int(safe_target * 5.5)} words (~5.5 words/sec — Edge TTS real rate is ~330 wpm)")
+    parts.append(f"Target word count: approximately {int(safe_target * wpm)} words (~{wpm:.2f} words/sec — user-chosen narration density)")
     parts.append("")
     parts.append(f"Detected scenes sum: {sum_of_scenes}s  |  Gaps between scenes: {total_gap}s")
     parts.append("You MUST distribute narration across the FULL clip, including gaps.")
@@ -361,7 +351,7 @@ def _format_clip_scenes_for_prompt(analysis: dict, storyline: dict, clip_duratio
     parts.append(f"  - Sum of scene durations: {sum_of_scenes}s")
     parts.append(f"  - Sum of gaps: {total_gap}s")
     parts.append(f"  - REQUIRED total narration duration: {safe_target}s (EXACT)")
-    parts.append(f"  - REQUIRED total words: approximately {int(safe_target * 5.5)}")
+    parts.append(f"  - REQUIRED total words: approximately {int(safe_target * wpm)}")
     parts.append(f"  - Sections must TILE 0 to {safe_target}s exactly; sum of target_duration_seconds = {safe_target}s")
     parts.append("=" * 60)
 
@@ -380,7 +370,7 @@ def _format_clip_scenes_for_prompt(analysis: dict, storyline: dict, clip_duratio
     return "\n".join(parts)
 
 
-def generate_script(storyline: dict, analysis: dict = None, mode: str = "full_movie", clip_duration: float = None) -> dict:
+def generate_script(storyline: dict, analysis: dict = None, mode: str = "full_movie", clip_duration: float = None, wpm: float = 2.8) -> dict:
     """Generate a YouTube movie-recap narration script.
 
     Args:
@@ -403,8 +393,8 @@ def generate_script(storyline: dict, analysis: dict = None, mode: str = "full_mo
                 "clip_synced mode requires the clip analysis. "
                 "Run Gemini analysis first, or use mode='full_movie'."
             )
-        context = _format_clip_scenes_for_prompt(analysis, storyline, clip_duration=clip_duration)
-        prompt = SCRIPT_PROMPT_CLIP_SYNCED
+        context = _format_clip_scenes_for_prompt(analysis, storyline, clip_duration=clip_duration, wpm=wpm)
+        prompt = _apply_wpm_to_prompt(SCRIPT_PROMPT_CLIP_SYNCED, wpm)
         temperature = 0.4  # lower temp -> tighter timing
     else:
         context = _format_storyline_for_prompt(storyline)
@@ -427,3 +417,189 @@ def generate_script(storyline: dict, analysis: dict = None, mode: str = "full_mo
     data = script.model_dump()
     data["mode"] = mode
     return data
+
+# ============================================================
+# Validation + auto-fix for clip_synced mode
+# ============================================================
+
+class SectionFix(BaseModel):
+    order: int = Field(description="1-based order of the section being fixed")
+    narration: str = Field(description="Rewritten narration hitting the target word count")
+
+
+class SectionFixBatch(BaseModel):
+    fixed_sections: list[SectionFix] = Field(description="All sections that were fixed")
+
+
+FIX_PROMPT = """You are fixing narration sections whose length is wrong for their target duration.
+
+You receive:
+- A list of sections that are TOO SHORT or TOO LONG for their target duration.
+- For each: target duration (seconds), target word count, current word count, current narration.
+
+YOUR JOB:
+- Rewrite ONLY the listed sections so each hits its target word count.
+- Keep the SAME story content, characters, and events. Do NOT invent new material.
+- Keep the SAME human-friendly style: short sentences, simple words, contractions.
+
+WORD COUNT RULES (CRITICAL - Gemini is failing at this):
+- Target word count is the PRIMARY constraint.
+- Your new narration MUST be within +/-12% of target.
+- If target is 32 words, write 28-36 words.
+- Count carefully BEFORE finalizing.
+
+For TOO SHORT sections:
+- Expand with more description, more detail, more beats from the scene.
+- Add character reactions, mood, atmosphere, lighting, sound.
+- Break beats into more sentences.
+
+For TOO LONG sections:
+- Trim to essential beats only.
+- Remove secondary details, redundant descriptions.
+
+Return ONLY the fixed sections. Preserve the order field exactly."""
+
+
+def _find_bad_sections(sections, wpm=2.8, low=0.85, high=1.15):
+    """Return list of sections whose word count is out of tolerance."""
+    bad = []
+    for sec in sections:
+        order = sec.get("order", 0)
+        target_dur = float(sec.get("target_duration_seconds", 0) or 0)
+        if target_dur <= 0:
+            continue
+        target_words = int(target_dur * wpm)
+        if target_words < 5:
+            continue
+        actual_words = len(sec.get("narration", "").split())
+        ratio = actual_words / target_words if target_words > 0 else 1.0
+        if ratio < low or ratio > high:
+            bad.append({
+                "order": order,
+                "target_duration_seconds": target_dur,
+                "target_words": target_words,
+                "actual_words": actual_words,
+                "ratio": round(ratio, 2),
+                "current_narration": sec.get("narration", ""),
+            })
+    return bad
+
+
+def _fix_sections_with_gemini(sections, bad_sections, movie_title):
+    """Ask Gemini to fix just the bad sections. Returns dict order -> narration."""
+    lines = [f"Movie: {movie_title}", f"\n{len(bad_sections)} section(s) need fixing:\n"]
+    for bad in bad_sections:
+        lines.append(f"--- SECTION {bad['order']} ---")
+        lines.append(f"Target duration: {bad['target_duration_seconds']}s")
+        lines.append(f"Target words: {bad['target_words']}")
+        lines.append(f"Current words: {bad['actual_words']} (ratio: {bad['ratio']})")
+        lines.append(f"Current narration: {bad['current_narration']}")
+        lines.append("")
+
+    context = "\n".join(lines)
+    response = generate_content(
+        contents=[context + "\n\n" + FIX_PROMPT],
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=SectionFixBatch,
+            temperature=0.4,
+        ),
+    )
+
+    if not response.text:
+        raise RuntimeError("Gemini returned empty fix response")
+
+    batch = SectionFixBatch.model_validate_json(response.text)
+    return {f.order: f.narration for f in batch.fixed_sections}
+
+
+def _apply_wpm_to_prompt(text: str, wpm: float) -> str:
+    """Replace hardcoded WPM-dependent constants in prompt text."""
+    w = f"{wpm:.2f}".rstrip('0').rstrip('.')
+    w_lo = f"{wpm * 0.8:.2f}".rstrip('0').rstrip('.')
+    w_hi = f"{wpm * 1.3:.2f}".rstrip('0').rstrip('.')
+    ex = str(int(round(10 * wpm)))
+    ex_lo = str(int(round(10 * wpm * 0.8)))
+    ex_hi = str(int(round(10 * wpm * 1.3)))
+    ex_bad_short = str(int(round(10 * wpm * 0.36)))
+    ex_bad_long = str(int(round(10 * wpm * 2.14)))
+
+    replacements = [
+        ("T × 2.24", f"T × {w_lo}"),
+        ("T × 3.64", f"T × {w_hi}"),
+        ("T × 2.8", f"T × {w}"),
+        ("needs ~28 words", f"needs ~{ex} words"),
+        ("OK: 23-36 words", f"OK: {ex_lo}-{ex_hi} words"),
+        ("NOT OK: 10 words", f"NOT OK: {ex_bad_short} words"),
+        ("NOT OK: 60 words", f"NOT OK: {ex_bad_long} words"),
+        ("GOOD (~28 words, 3 sentences)", f"GOOD (~{ex} words, 3 sentences)"),
+        ("BAD (~15 words, 1 short sentence", f"BAD (~{ex_bad_short} words, 1 short sentence"),
+        ("Total 23-36 words", f"Total {ex_lo}-{ex_hi} words"),
+    ]
+    for old, new in replacements:
+        text = text.replace(old, new)
+    return text
+
+
+def validate_and_fix_script(script_data, max_retries=1, wpm=2.8):
+    """Validate section word counts + auto-fix with Gemini if needed.
+
+    Returns: (script_data, validation_info)
+    """
+    # wpm now comes from parameter
+    sections = script_data.get("sections") or []
+    movie_title = script_data.get("movie_title", "")
+
+    validation = {
+        "wpm_used": wpm,
+        "sections_checked": len(sections),
+        "bad_initially": 0,
+        "retries": 0,
+        "fixed_count": 0,
+        "bad_after": 0,
+        "details": [],
+    }
+
+    bad = _find_bad_sections(sections, wpm=wpm)
+    validation["bad_initially"] = len(bad)
+
+    if not bad:
+        print(f"[validate] all {len(sections)} sections in range - no fix needed", flush=True)
+        return script_data, validation
+
+    print(f"[validate] {len(bad)}/{len(sections)} sections out of range: "
+          + ", ".join(f"#{b['order']}({b['ratio']:.2f})" for b in bad[:8]),
+          flush=True)
+
+    for attempt in range(max_retries):
+        try:
+            fixed = _fix_sections_with_gemini(sections, bad, movie_title)
+        except Exception as e:
+            print(f"[validate] fix call {attempt + 1} failed: {e}", flush=True)
+            break
+
+        for sec in sections:
+            if sec["order"] in fixed:
+                sec["narration"] = fixed[sec["order"]]
+
+        # Rebuild full_script (sorted by order)
+        script_data["full_script"] = " ".join(
+            s.get("narration", "") for s in sorted(sections, key=lambda x: x.get("order", 0))
+        )
+
+        validation["retries"] += 1
+        validation["fixed_count"] += len(fixed)
+
+        bad = _find_bad_sections(sections, wpm=wpm)
+        print(f"[validate] retry {attempt + 1}: fixed {len(fixed)} -> {len(bad)} still bad", flush=True)
+        if not bad:
+            break
+
+    validation["bad_after"] = len(bad)
+    validation["details"] = [
+        {"order": b["order"], "ratio": b["ratio"],
+         "actual_words": b["actual_words"], "target_words": b["target_words"]}
+        for b in bad
+    ]
+    return script_data, validation
+

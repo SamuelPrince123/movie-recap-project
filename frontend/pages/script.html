@@ -51,6 +51,17 @@
         Clip-synced: each section corresponds to a clip scene so audio matches what's on screen.
       </p>
 
+      <label class="field-label" for="script-wpm">Narration density (words per second)</label>
+      <select id="script-wpm">
+        <option value="2.5">Sparse — 450 words for a 3-min clip (2.5 w/s)</option>
+        <option value="2.78" selected>Balanced — 500 words for a 3-min clip (2.8 w/s)</option>
+        <option value="3.06">Dense — 550 words for a 3-min clip (3.1 w/s)</option>
+        <option value="3.33">Very dense — 600 words for a 3-min clip (3.3 w/s)</option>
+      </select>
+      <p class="muted" id="wpm-hint" style="margin-top:.25rem;">
+        Persists on the backend — one setting for all browsers/devices. Lower = silence gaps may appear. Higher = slight voice speedup.
+      </p>
+
       <button id="generate-btn" disabled>Generate script</button>
       <button id="regenerate-btn" disabled>Regenerate (1 Gemini call)</button>
       <p id="generate-msg" class="muted"></p>

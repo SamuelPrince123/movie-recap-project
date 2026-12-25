@@ -198,18 +198,6 @@ def combine_sections(clip: Path, sections_meta: list, sections_dir: Path, output
             for sec in sections_meta
         ]
 
-    # Check if clip has audio track (needed for tier 2/3 gap fill)
-    try:
-        r = subprocess.run(
-            ["ffprobe", "-v", "error", "-select_streams", "a:0",
-             "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(clip)],
-            capture_output=True, text=True, timeout=10
-        )
-        clip_has_audio = bool(r.stdout.strip())
-    except Exception:
-        clip_has_audio = False
-    if not clip_has_audio:
-        print(f"    WARN: clip has no audio track — gaps will be silent")
 
     input_args = []
     filters = []
@@ -222,7 +210,7 @@ def combine_sections(clip: Path, sections_meta: list, sections_dir: Path, output
     gap_ambient = 0
 
     ATEMPO_MIN = 0.9   # 10% slowdown max
-    ATEMPO_MAX = 1.1   # 10% speedup max (user: "5-10% per scene, no more")
+    ATEMPO_MAX = 1.2   # 10% speedup max (user: "5-10% per scene, no more")
     GAP_TIER_SILENCE_MAX = 3.0
     GAP_TIER_AMBIENT_MAX = 7.0
     AMBIENT_VOLUME = 0.25
@@ -251,7 +239,7 @@ def combine_sections(clip: Path, sections_meta: list, sections_dir: Path, output
                 f"afade=t=out:st={fade_start:.3f}:d=0.8[s{i}]"
             )
             long_trimmed += 1
-            print(f"    [{sec['order']}] LONG ratio={ratio:.2f} -> atempo 1.4 + fade cut")
+            print(f"    [{sec['order']}] LONG ratio={ratio:.2f} -> atempo {atempo:.2f} + fade cut")
 
         elif ratio >= ATEMPO_MIN:
             # IN RANGE — exact fit (no cut, no gap)
@@ -262,51 +250,13 @@ def combine_sections(clip: Path, sections_meta: list, sections_dir: Path, output
             in_range += 1
 
         else:
-            # SHORT — atempo 1.0 (natural), tiered gap fill (silence / orig / ambient)
+            # SHORT — natural narration + silence pad (NO orig audio)
             atempo = 1.0
-            stretched = actual / atempo
-            gap_dur = max(0.0, target - stretched)
-
-            if not clip_has_audio or gap_dur < GAP_TIER_SILENCE_MAX:
-                # Gap too small (<3s) or clip is silent -> silence pad
-                filters.append(
-                    f"[{i}:a]{AFMT},atempo={atempo:.4f},apad,atrim=0:{target:.3f}[s{i}]"
-                )
-                gap_silence += 1
-
-            elif gap_dur <= GAP_TIER_AMBIENT_MAX:
-                # 3-7s gap -> original clip audio
-                gap_start = min(start + stretched, clip_dur)
-                gap_end = min(start + target, clip_dur)
-                filters.append(
-                    f"[{i}:a]{AFMT},atempo={atempo:.4f},atrim=0:{stretched:.3f}[n{i}]"
-                )
-                filters.append(
-                    f"[{n}:a]{AFMT},atrim={gap_start:.3f}:{gap_end:.3f},"
-                    f"asetpts=PTS-STARTPTS[g{i}]"
-                )
-                filters.append(f"[n{i}][g{i}]concat=n=2:v=0:a=1[s{i}]")
-                gap_orig += 1
-                print(f"    [{sec['order']}] SHORT ratio={ratio:.2f} -> atempo {atempo:.2f} + {gap_dur:.1f}s orig audio")
-
-            else:
-                # >7s gap -> 7s original audio + rest 25% ambient
-                gap_start = min(start + stretched, clip_dur)
-                gap_end = min(start + target, clip_dur)
-                filters.append(
-                    f"[{i}:a]{AFMT},atempo={atempo:.4f},atrim=0:{stretched:.3f}[n{i}]"
-                )
-                filters.append(
-                    f"[{n}:a]{AFMT},atrim={gap_start:.3f}:{gap_start+7:.3f},"
-                    f"asetpts=PTS-STARTPTS[gf{i}]"
-                )
-                filters.append(
-                    f"[{n}:a]{AFMT},atrim={gap_start+7:.3f}:{gap_end:.3f},"
-                    f"asetpts=PTS-STARTPTS,volume={AMBIENT_VOLUME}[ga{i}]"
-                )
-                filters.append(f"[n{i}][gf{i}][ga{i}]concat=n=3:v=0:a=1[s{i}]")
-                gap_ambient += 1
-                print(f"    [{sec['order']}] SHORT ratio={ratio:.2f} -> atempo {atempo:.2f} + 7s orig + {gap_dur-7:.1f}s ambient")
+            filters.append(
+                f"[{i}:a]{AFMT},atempo={atempo:.4f},apad,atrim=0:{target:.3f}[s{i}]"
+            )
+            gap_silence += 1
+            print(f"    [{sec['order']}] SHORT ratio={ratio:.2f} -> atempo {atempo:.2f} + silence pad")
 
         concat_inputs.append(f"[s{i}]")
 

@@ -367,3 +367,14 @@ def derive_query(genres=None, themes=None, fallback="cinematic"):
             unique.append(tok)
     return " ".join(unique[:2])
 
+def track_cache_key(track: dict) -> str:
+    """Deterministic B2 cache key for a track.
+
+    Same (title|artist|license) always produces the same key -> safe to reuse
+    across projects without re-downloading.
+    """
+    import hashlib
+    basis = f"{track.get('title', '')}|{track.get('artist', '')}|{track.get('license', '')}"
+    h = hashlib.sha256(basis.encode("utf-8")).hexdigest()[:16]
+    return f"music/_cache/{h}.mp3"
+

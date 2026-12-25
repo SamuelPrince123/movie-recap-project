@@ -68,7 +68,7 @@ window.api = {
   getComparison: (id) => apiRequest(`/api/projects/${id}/comparison`),
   buildStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`, { method: "POST" }),
   getStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`),
-  generateScript: (id, mode = "full_movie") => apiRequest(`/api/projects/${id}/script?mode=${encodeURIComponent(mode)}`, { method: "POST" }),
+  generateScript: (id, mode = "full_movie", wpm = null) => apiRequest(`/api/projects/${id}/script?mode=${encodeURIComponent(mode)}${wpm ? "&wpm=" + encodeURIComponent(wpm) : ""}`, { method: "POST" }),
   getScript: (id) => apiRequest(`/api/projects/${id}/script`),
   updateScript: (id, full_script) =>
     apiRequest(`/api/projects/${id}/script`, {
@@ -90,6 +90,11 @@ window.api = {
   getYoutubeMetadata: (id) => apiRequest(`/api/projects/${id}/youtube-metadata`),
   publishManifest: () => apiRequest("/api/manifest/publish", { method: "POST" }),
   storageSummary: () => apiRequest("/api/storage/summary"),
+  getWpm: () => apiRequest("/api/settings/script_wpm"),
+  setWpm: (wpm) => apiRequest("/api/settings/script_wpm", {
+    method: "PUT",
+    body: JSON.stringify({ wpm }),
+  }),
   storageCleanup: (payload) => apiRequest("/api/storage/cleanup", {
     method: "POST",
     body: JSON.stringify(payload),

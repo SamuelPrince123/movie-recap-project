@@ -17,7 +17,7 @@ from backend.app.database import Job, Project, get_db, init_db
 from backend.app.gemini_analysis import analyze_video
 from backend.app.research import research_movie
 from backend.app.schemas import ProjectCreate, ProjectOut, TTSRequest
-from backend.app.script_generator import generate_script
+from backend.app.script_generator import generate_script, validate_and_fix_script
 from backend.app.storyline import build_storyline
 from backend.app.tts import generate_audio, generate_sections_audio, get_voices_cached
 from backend.app.uploads import list_project_files, save_upload
@@ -135,7 +135,7 @@ def get_project_files(project_id: int, db: Session = Depends(get_db)):
 
 
 def _daily_gemini_call_count(db: Session) -> int:
-    today = date.today()
+    today = datetime.utcnow().date()
     return (
         db.query(func.count(Job.id))
         .filter(Job.step_name.in_(["gemini_analysis", "comparison", "storyline", "script"]))
@@ -146,7 +146,7 @@ def _daily_gemini_call_count(db: Session) -> int:
 
 
 def _daily_tts_count(db: Session) -> int:
-    today = date.today()
+    today = datetime.utcnow().date()
     return (
         db.query(func.count(Job.id))
         .filter(Job.step_name == "tts")
@@ -213,13 +213,16 @@ def _build_youtube_metadata(db: Session, project):
 
 
 def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
-    """Search + download + upload music tracks for a project (once).
+    """Search + download + upload music tracks to SHARED CACHE (music/_cache/).
 
-    Idempotent — skips if music_candidates already exists (even empty list).
+    Idempotent — skips if music_candidates already exists.
+    Cache lookup: same (title|artist|license) hash -> instant reuse, no
+    re-download. New tracks -> download + upload to cache.
+
     Returns updated result dict (must be written back to job.result_json).
     """
     if "music_candidates" in result:
-        return result  # already tried (empty list = tried, none found)
+        return result  # already done
 
     # Get genres + themes for a search query
     genres = []
@@ -241,14 +244,15 @@ def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
         except Exception:
             pass
 
-    from backend.app.music import derive_query, find_music, download_track
-    from backend.app.cloud_storage import upload_file as _b2_upload
+    from backend.app.music import derive_query, find_music, download_track, track_cache_key
+    from backend.app.cloud_storage import upload_file as _b2_upload, object_exists
+    from concurrent.futures import ThreadPoolExecutor
 
     query = derive_query(genres=genres, themes=themes)
     print(f"[music] project {project.id}: searching '{query}'", flush=True)
 
     try:
-        candidates = find_music(query, limit=3)
+        candidates = find_music(query, limit=2)
     except Exception as e:
         print(f"[music] project {project.id}: find_music failed: {e}", flush=True)
         result["music_candidates"] = []
@@ -265,18 +269,36 @@ def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
     )
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
-    attached = []
-    for i, t in enumerate(candidates, start=1):
+    def _dl_one(idx_and_track):
+        i, t = idx_and_track
         try:
-            print(f"[music]   [{i}/{len(candidates)}] {t['title'][:40]} ({t['license']})", flush=True)
+            cache_key = track_cache_key(t)
+            if object_exists(cache_key):
+                print(f"[music]   [{i}/{len(candidates)}] {t['title'][:40]} -> CACHE HIT", flush=True)
+                return {
+                    "b2_key": cache_key,
+                    "title": t["title"],
+                    "artist": t["artist"],
+                    "license": t["license"],
+                    "license_url": t.get("license_url", ""),
+                    "source": t["source"],
+                    "page": t.get("page", ""),
+                    "duration": t.get("duration"),
+                    "attribution": t.get("attribution", ""),
+                    "order": i,
+                }
+
+            print(f"[music]   [{i}/{len(candidates)}] {t['title'][:40]} -> downloading", flush=True)
             local_path = tmp_dir / f"track_{i}.mp3"
             download_track(t, local_path)
+            _b2_upload(local_path, cache_key)
+            try:
+                local_path.unlink()
+            except Exception:
+                pass
 
-            b2_key = f"music/project_{project.id}/track_{i}.mp3"
-            _b2_upload(local_path, b2_key)
-
-            attached.append({
-                "b2_key": b2_key,
+            return {
+                "b2_key": cache_key,
                 "title": t["title"],
                 "artist": t["artist"],
                 "license": t["license"],
@@ -285,28 +307,25 @@ def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
                 "page": t.get("page", ""),
                 "duration": t.get("duration"),
                 "attribution": t.get("attribution", ""),
-            })
+                "order": i,
+            }
         except Exception as e:
             print(f"[music]   FAILED track {i}: {e}", flush=True)
-            continue
+            return None
 
-    result["music_candidates"] = attached
-    print(f"[music] project {project.id}: {len(attached)} track(s) attached", flush=True)
+    attached_raw = []
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for r in pool.map(_dl_one, list(enumerate(candidates, start=1))):
+            if r:
+                attached_raw.append(r)
+
+    attached_raw.sort(key=lambda x: x["order"])
+    for a in attached_raw:
+        a.pop("order", None)
+
+    result["music_candidates"] = attached_raw
+    print(f"[music] project {project.id}: {len(attached_raw)} track(s) attached", flush=True)
     return result
-
-
-def _ffprobe_duration(path) -> float:
-    """Return media duration in seconds using ffprobe."""
-    r = subprocess.run(
-        [
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1",
-            str(path),
-        ],
-        capture_output=True, text=True, check=True,
-    )
-    return float(r.stdout.strip())
 
 
 def _script_has_section_timing(script_data: dict) -> bool:
@@ -720,7 +739,7 @@ def get_storyline(project_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/projects/{project_id}/script")
-def script_project(project_id: int, mode: str = "full_movie", db: Session = Depends(get_db)):
+def script_project(project_id: int, mode: str = "full_movie", wpm: float = None, db: Session = Depends(get_db)):
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -731,6 +750,12 @@ def script_project(project_id: int, mode: str = "full_movie", db: Session = Depe
 
     if mode not in ("full_movie", "clip_synced"):
         raise HTTPException(400, f"Unknown mode '{mode}'. Use 'full_movie' or 'clip_synced'.")
+
+    # Resolve wpm: explicit param > saved setting > default 2.8
+    from backend.app.settings_store import get_setting
+    if wpm is None:
+        wpm = float(get_setting("script_wpm", 2.8))
+    wpm = max(1.5, min(5.0, float(wpm)))  # clamp between 1.5 and 5.0
 
     analysis = None
     if mode == "clip_synced":
@@ -787,6 +812,7 @@ def script_project(project_id: int, mode: str = "full_movie", db: Session = Depe
                 analysis=analysis,
                 mode="clip_synced",
                 clip_duration=clip_duration,
+                wpm=wpm,
             )
         else:
             script = generate_script(storyline, mode="full_movie")
@@ -804,6 +830,18 @@ def script_project(project_id: int, mode: str = "full_movie", db: Session = Depe
         if "429" in msg or "quota" in msg.lower() or "rate limit" in msg.lower():
             raise HTTPException(429, "Your Gemini API usage limit has been reached.")
         raise HTTPException(500, f"Script failed: {msg}")
+
+    # Validate section word counts + auto-fix with Gemini if needed (clip_synced only)
+    if mode == "clip_synced" and isinstance(script, dict):
+        try:
+            script, validation = validate_and_fix_script(script, max_retries=1, wpm=wpm)
+            script["validation"] = validation
+            print(f"[script] validation: bad {validation['bad_initially']} -> "
+                  f"bad_after {validation['bad_after']} after {validation['retries']} retry",
+                  flush=True)
+        except Exception as e:
+            print(f"[script] validation error (non-fatal): {e}", flush=True)
+            script["validation"] = {"error": str(e)}
 
     job.status = "completed"
     if isinstance(script, dict):
@@ -1301,7 +1339,7 @@ def download_final(project_id: int, db: Session = Depends(get_db)):
 @app.get("/api/settings/summary")
 def settings_summary(db: Session = Depends(get_db)):
     """Return API configuration status, daily usage, and storage stats."""
-    today = date.today()
+    today = datetime.utcnow().date()
     tomorrow = date.fromordinal(today.toordinal() + 1)
 
     gemini_today = (
@@ -1617,25 +1655,47 @@ def storage_cleanup(payload: dict, db: Session = Depends(get_db)):
 
     deleted = []
     failed = []
+    deleted_pids = set()
+    import shutil
+
     for v in to_delete:
         try:
             delete_file(v["key"])
             deleted.append(v["key"])
         except Exception as e:
             failed.append({"key": v["key"], "error": str(e)})
+            continue
 
-    # Also clear video_ready status for deleted projects so manifest rebuild skips them
-    # (manifest only includes video_ready projects; the local file must exist)
-    for key in deleted:
-        # key looks like "videos/project_14/final.mp4"
         try:
-            pid = int(key.split("/")[1].split("_")[1])
-            proj = db.query(Project).filter(Project.id == pid).first()
-            if proj and proj.status == "video_ready":
-                proj.status = "exported_deleted"  # so manifest skips it
-                proj.updated_at = datetime.utcnow()
+            pid = int(v["key"].split("/")[1].split("_")[1])
         except Exception:
-            pass
+            continue
+        deleted_pids.add(pid)
+
+        # Delete OLD per-project music files (music/project_N/*) — preserves music/_cache/*
+        for o in objects:
+            if o["key"].startswith(f"music/project_{pid}/"):
+                try:
+                    delete_file(o["key"])
+                    deleted.append(o["key"])
+                except Exception as e:
+                    failed.append({"key": o["key"], "error": str(e)})
+
+        # Delete local uploads folder (original, narration, sections, final, music)
+        local_dir = Path(__file__).resolve().parent.parent / "uploads" / f"project_{pid}"
+        if local_dir.exists():
+            try:
+                shutil.rmtree(local_dir)
+                deleted.append(f"local:project_{pid}")
+            except Exception as e:
+                failed.append({"key": f"local:project_{pid}", "error": str(e)})
+
+    # Mark projects as exported_deleted (so manifest rebuild skips them)
+    for pid in deleted_pids:
+        proj = db.query(Project).filter(Project.id == pid).first()
+        if proj and proj.status == "video_ready":
+            proj.status = "exported_deleted"
+            proj.updated_at = datetime.utcnow()
     db.commit()
 
     # Rebuild manifest (won't include deleted projects anymore)
@@ -1698,3 +1758,27 @@ def get_tts_section_audio(project_id: int, order: int, db: Session = Depends(get
         media_type="audio/mpeg",
         filename=f"section-{order}-project-{project_id}.mp3",
     )
+
+
+# ---------- Runtime settings (persisted to backend/settings.json) ----------
+
+@app.get("/api/settings/script_wpm")
+def get_script_wpm():
+    """Get the current wpm setting (persisted, shared across devices)."""
+    from backend.app.settings_store import get_setting
+    return {"wpm": float(get_setting("script_wpm", 2.8))}
+
+
+@app.put("/api/settings/script_wpm")
+def set_script_wpm(payload: dict):
+    """Set the wpm setting (persisted, shared across devices)."""
+    from backend.app.settings_store import set_setting
+    if "wpm" not in payload:
+        raise HTTPException(400, "wpm is required")
+    try:
+        wpm = float(payload["wpm"])
+    except (TypeError, ValueError):
+        raise HTTPException(400, "wpm must be a number")
+    wpm = max(1.5, min(5.0, wpm))
+    set_setting("script_wpm", wpm)
+    return {"wpm": wpm, "message": "saved"}

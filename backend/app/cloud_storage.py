@@ -78,3 +78,17 @@ def list_objects(prefix: str = "") -> list:
                 "last_modified": obj["LastModified"].isoformat(),
             })
     return objects
+
+def object_exists(key: str) -> bool:
+    """Return True if an object with this key exists in the bucket."""
+    from botocore.exceptions import ClientError
+    client = get_client()
+    try:
+        client.head_object(Bucket=B2_BUCKET_NAME, Key=key)
+        return True
+    except ClientError as e:
+        code = str(e.response.get("Error", {}).get("Code", ""))
+        if code in ("404", "NoSuchKey", "NotFound"):
+            return False
+        raise
+
