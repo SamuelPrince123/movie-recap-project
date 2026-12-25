@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Import — Movie Recap Studio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><a href="../index.html" style="color:inherit;text-decoration:none;">🎬 Movie Recap Studio</a></h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="batch.html">Batch</a>
+      <a href="upload.html">Upload</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="research.html">Research</a>
+      <a href="comparison.html">Comparison</a>
+      <a href="storyline.html">Storyline</a>
+      <a href="script.html">Script</a>
+      <a href="tts.html">TTS</a>
+      <a href="video.html">Video</a>
+      <a href="youtube.html">YouTube</a>
+      <a href="storage.html">Storage</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Auto Batch Import</h2>
+    <div id="status-banner" class="banner">Ready.</div>
+
+    <section class="card">
+      <h3>1. Pick a folder with movie clips</h3>
+      <p class="muted">
+        Your browser will ask for permission to read the folder. Nothing is uploaded until you click
+        "Start Batch". Only video files (mp4, mov, mkv, avi, webm, etc.) are detected.
+      </p>
+      <label class="button-like" style="cursor:pointer;display:inline-block;">
+        📁 Choose Folder
+        <input type="file" id="folder-input" webkitdirectory multiple style="display:none;">
+      </label>
+      <p id="folder-info" class="muted"></p>
+      <p class="muted" style="font-size:.85rem;margin-top:.5rem;">
+        <strong>Tip:</strong> filename should include the year, e.g. <code>Heart of the Beast 2026 sample.mp4</code>.
+        The system extracts the title + year automatically.
+      </p>
+    </section>
+
+    <section class="card" id="files-card" style="display:none;">
+      <h3>2. Review detected movies</h3>
+      <p class="muted">
+        Edit titles / years if the auto-detection got it wrong. Files are sorted by year (oldest first).
+        Click ✕ to remove a file you don't want to process.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="jobs-table" id="files-table" style="width:100%;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Filename</th>
+              <th>Title</th>
+              <th>Year</th>
+              <th>Size</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="files-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="action-card" style="display:none;">
+      <h3>3. Start batch</h3>
+      <p class="muted">
+        Creates projects + uploads clips for all files. Then auto-runs Gemini analysis on the first one.
+        ~1-3 seconds per upload; Gemini analysis takes 30-90 seconds.
+      </p>
+      <label style="display:flex;gap:8px;align-items:center;margin:.5rem 0;">
+        <input type="checkbox" id="auto-analyze-check" checked style="width:18px;height:18px;">
+        <span>Auto-analyze the first movie after uploads</span>
+      </label>
+      <button id="start-batch-btn" class="button-like" style="cursor:pointer;border:none;font:inherit;">
+        🚀 Start Batch
+      </button>
+      <p id="batch-progress" class="muted" style="margin-top:.75rem;"></p>
+      <ol id="batch-log" style="font-family:monospace;font-size:.82rem;margin-top:.75rem;padding-left:1.25rem;max-height:400px;overflow-y:auto;background:#0f172a;padding:.75rem 1.25rem;border-radius:.35rem;"></ol>
+    </section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/batch.js"></script>
+</body>
+</html>
