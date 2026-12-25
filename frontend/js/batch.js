@@ -21,28 +21,42 @@ const SMALL_WORDS = new Set([
   "for", "with", "by", "from", "as", "is", "vs",
 ]);
 const NOISE_WORDS = new Set([
-  "sample", "clip", "cut", "cutted", "final", "edit", "edited",
+  "sample", "sampled", "clip", "cut", "cutted", "final", "edit", "edited",
   "v1", "v2", "v3", "copy", "new", "hd", "sd",
-  "1080p", "720p", "480p", "4k", "x264", "x265", "hevc", "aac", "mp4",
+  "1080p", "720p", "480p", "360p", "4k", "2160p",
+  "x264", "x265", "hevc", "aac", "mp4",
   "rip", "dvd", "bluray", "web", "webrip", "hdtv",
   "full", "movie", "official", "trailer", "teaser", "preview",
   "1080", "720", "480", "360",
+  "captioned", "caption", "captions", "subtitled", "subtitle", "subtitles",
+  "subs", "eng", "english", "hindi", "multi", "dual",
+  "compressed", "encode", "encoded", "remux",
 ]);
 
 function parseFilename(name) {
   let base = name.replace(/\.[^.]+$/, "");
   base = base.replace(/[_.\-]+/g, " ").replace(/\s+/g, " ").trim();
 
+  // Extract "part N" suffix before cleaning (so it's not stripped as noise)
+  let partLabel = "";
+  const partMatch = base.match(/\bpart\s?(\d+)\b/i);
+  if (partMatch) {
+    partLabel = "Part " + partMatch[1];
+    base = base.replace(partMatch[0], " ").replace(/\s+/g, " ").trim();
+  }
+
   const yearMatch = base.match(YEAR_RE);
   if (!yearMatch) {
-    return { title: titleCase(base), year: "", raw: name };
+    let title = titleCase(cleanTitle(base));
+    if (partLabel) title = title + " " + partLabel;
+    return { title, year: "", raw: name };
   }
 
   const year = yearMatch[0];
   const yearIdx = yearMatch.index;
   let title = base.slice(0, yearIdx).trim();
-  title = cleanTitle(title);
-  title = titleCase(title);
+  title = titleCase(cleanTitle(title));
+  if (partLabel) title = title + " " + partLabel;
 
   return { title, year, raw: name };
 }
@@ -111,9 +125,22 @@ folderInput.addEventListener("change", (e) => {
   banner.textContent = "✅ Folder scanned — review the list below.";
   banner.className = "banner banner-ok";
 
+  // Detect duplicate titles after parsing
+  const titleGroups = {};
+  detectedFiles.forEach((f) => {
+    const key = f.title.toLowerCase();
+    if (!titleGroups[key]) titleGroups[key] = [];
+    titleGroups[key].push(f.name);
+  });
+  const dupes = Object.entries(titleGroups).filter(([, files]) => files.length > 1);
+
   if (videos.length > 20) {
     banner.textContent = `⚠️ ${videos.length} files detected — this will upload ${humanSize(totalSize)}. Consider removing some.`;
     banner.className = "banner";
+  }
+  if (dupes.length > 0) {
+    const dupeNames = dupes.map(([t, files]) => `"${t}" (${files.length}x)`).join(", ");
+    banner.textContent += ` ⚠️ Duplicate titles detected: ${dupeNames} — consider removing duplicates.`;
   }
   if (totalSize > 500 * 1024 * 1024) {
     banner.textContent += " Large folder — uploads may take a while.";
