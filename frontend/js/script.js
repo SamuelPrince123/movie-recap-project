@@ -75,6 +75,22 @@ function showScript(script) {
     notesEl.innerHTML = '<li class="muted">None.</li>';
   }
   saveMsg.textContent = "";
+
+  // Show word count vs target
+  const wcEl = document.getElementById("word-count-info");
+  if (wcEl) {
+    const total = script.total_words || (script.full_script || "").split(/\s+/).filter(Boolean).length;
+    const target = script.target_words;
+    const matched = script.word_count_matched;
+    let text = `${total} words`;
+    if (target) {
+      text += ` (target: ${target}`;
+      text += matched ? " ✓" : " ⚠";
+      text += ")";
+    }
+    wcEl.textContent = text;
+    wcEl.style.color = matched ? "#4cd6a0" : (target ? "#fca5a5" : "");
+  }
   // Show which mode the loaded script was generated in
   if (script.mode) {
     const modeTag = script.mode === "clip_synced" ? "clip-synced" : "full-movie";
@@ -147,9 +163,19 @@ generateBtn.addEventListener("click", async () => {
   try {
     const res = await window.api.generateScript(currentProjectId, chosenMode, chosenWpm);
     const usedMode = (res.script && res.script.mode) || chosenMode;
-    const usedWpm = res.script && res.script.validation && res.script.validation.wpm_used;
-    const wpmTag = usedWpm ? ` @ ${usedWpm.toFixed(2)} w/s` : (chosenWpm ? ` @ ${chosenWpm} w/s` : "");
-    generateMsg.textContent = `✅ ${usedMode === "clip_synced" ? "Clip-synced" : "Full-movie"} script generated${wpmTag}.`;
+    const resScript = res.script || {};
+    const totalW = resScript.total_words || 0;
+    const targetW = resScript.target_words || chosenWpm;
+    const matched = resScript.word_count_matched;
+    const attempts = resScript.word_count_attempts ? resScript.word_count_attempts.length : 0;
+    let genText = `✅ ${usedMode === "clip_synced" ? "Clip-synced" : "Full-movie"} script generated — ${totalW} words`;
+    if (targetW) {
+      genText += ` (target: ${targetW}${matched ? " ✓" : " ⚠"})`;
+    }
+    if (attempts > 1) {
+      genText += ` · auto-adjusted ${attempts}x`;
+    }
+    generateMsg.textContent = genText;
     showScript(res.script);
   } catch (e) {
     generateMsg.textContent = `❌ ${e.message}`;
@@ -208,31 +234,30 @@ loadProjects();
 
 async function loadWpmFromBackend() {
   try {
-    const r = await window.api.getWpm();
-    if (r && typeof r.wpm === "number" && wpmSelect) {
-      // Find closest option
+    const r = await window.api.getScriptTargetWords();
+    if (r && typeof r.target_words === "number" && wpmSelect) {
       const opts = [...wpmSelect.options].map(o => parseFloat(o.value));
-      const closest = opts.reduce((a, b) => Math.abs(b - r.wpm) < Math.abs(a - r.wpm) ? b : a);
+      const closest = opts.reduce((a, b) => Math.abs(b - r.target_words) < Math.abs(a - r.target_words) ? b : a);
       wpmSelect.value = String(closest);
     }
   } catch (e) {
-    console.warn("loadWpm failed:", e);
+    console.warn("loadTargetWords failed:", e);
   }
 }
 
 if (wpmSelect) {
   wpmSelect.addEventListener("change", async () => {
-    const wpm = parseFloat(wpmSelect.value);
+    const target_words = parseFloat(wpmSelect.value);
     try {
-      await window.api.setWpm(wpm);
+      await window.api.setScriptTargetWords(target_words);
       const wpmHint = document.getElementById("wpm-hint");
       if (wpmHint) {
-        wpmHint.textContent = `Saved ${wpm.toFixed(2)} w/s — persists across devices. Lower = silence gaps, higher = slight speedup.`;
+        wpmHint.textContent = `Saved: ${target_words} words target — persists across devices.`;
         wpmHint.style.color = "#4cd6a0";
         setTimeout(() => { wpmHint.style.color = ""; }, 2500);
       }
     } catch (e) {
-      console.error("saveWpm failed:", e);
+      console.error("saveTargetWords failed:", e);
       const wpmHint = document.getElementById("wpm-hint");
       if (wpmHint) {
         wpmHint.textContent = "Failed to save: " + e.message;

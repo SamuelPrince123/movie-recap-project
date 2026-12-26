@@ -68,7 +68,7 @@ window.api = {
   getComparison: (id) => apiRequest(`/api/projects/${id}/comparison`),
   buildStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`, { method: "POST" }),
   getStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`),
-  generateScript: (id, mode = "full_movie", wpm = null) => apiRequest(`/api/projects/${id}/script?mode=${encodeURIComponent(mode)}${wpm ? "&wpm=" + encodeURIComponent(wpm) : ""}`, { method: "POST" }),
+  generateScript: (id, mode = "full_movie", target_words = null) => apiRequest(`/api/projects/${id}/script?mode=${encodeURIComponent(mode)}${target_words ? "&target_words=" + encodeURIComponent(target_words) : ""}`, { method: "POST" }),
   getScript: (id) => apiRequest(`/api/projects/${id}/script`),
   updateScript: (id, full_script) =>
     apiRequest(`/api/projects/${id}/script`, {
@@ -94,6 +94,11 @@ window.api = {
   setWpm: (wpm) => apiRequest("/api/settings/script_wpm", {
     method: "PUT",
     body: JSON.stringify({ wpm }),
+  }),
+  getScriptTargetWords: () => apiRequest("/api/settings/script_target_words"),
+  setScriptTargetWords: (target_words) => apiRequest("/api/settings/script_target_words", {
+    method: "PUT",
+    body: JSON.stringify({ target_words }),
   }),
   getBatchDefaultYear: () => apiRequest("/api/settings/batch_default_year"),
   setBatchDefaultYear: (year) => apiRequest("/api/settings/batch_default_year", {

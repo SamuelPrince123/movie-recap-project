@@ -52,15 +52,17 @@
         Clip-synced: each section corresponds to a clip scene so audio matches what's on screen.
       </p>
 
-      <label class="field-label" for="script-wpm">Narration density (words per second)</label>
+      <label class="field-label" for="script-wpm">Target total words</label>
       <select id="script-wpm">
-        <option value="2.5">Sparse — 450 words for a 3-min clip (2.5 w/s)</option>
-        <option value="2.78" selected>Balanced — 500 words for a 3-min clip (2.8 w/s)</option>
-        <option value="3.06">Dense — 550 words for a 3-min clip (3.1 w/s)</option>
-        <option value="3.33">Very dense — 600 words for a 3-min clip (3.3 w/s)</option>
+        <option value="450">450 words</option>
+        <option value="500">500 words</option>
+        <option value="550" selected>550 words</option>
+        <option value="600">600 words</option>
+        <option value="650">650 words</option>
+        <option value="700">700 words</option>
       </select>
       <p class="muted" id="wpm-hint" style="margin-top:.25rem;">
-        Persists on the backend — one setting for all browsers/devices. Lower = silence gaps may appear. Higher = slight voice speedup.
+        Persists on the backend — same setting for all browsers/devices. The system auto-adjusts the internal density until the total words match your target.
       </p>
 
       <button id="generate-btn" disabled>Generate script</button>
@@ -72,6 +74,7 @@
 
       <section class="card">
         <h3>Full narration script <span class="muted" id="duration-estimate"></span></h3>
+        <p id="word-count-info" class="muted" style="font-weight:600;margin:0 0 .5rem;"></p>
         <p class="muted">Edit the text below to improve the narration. Click "Save edits" so TTS will use your version.</p>
         <textarea id="full-script" class="script-textarea" rows="18"></textarea>
         <div class="button-row">

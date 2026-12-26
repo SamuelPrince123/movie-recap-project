@@ -739,7 +739,7 @@ def get_storyline(project_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/projects/{project_id}/script")
-def script_project(project_id: int, mode: str = "full_movie", wpm: float = None, db: Session = Depends(get_db)):
+def script_project(project_id: int, mode: str = "full_movie", wpm: float = None, target_words: float = None, db: Session = Depends(get_db)):
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -751,8 +751,14 @@ def script_project(project_id: int, mode: str = "full_movie", wpm: float = None,
     if mode not in ("full_movie", "clip_synced"):
         raise HTTPException(400, f"Unknown mode '{mode}'. Use 'full_movie' or 'clip_synced'.")
 
-    # Resolve wpm: explicit param > saved setting > default 2.8
+    # Resolve target_words: explicit param > saved setting > default 550
     from backend.app.settings_store import get_setting
+    if target_words is None:
+        target_words = float(get_setting("script_target_words", 550))
+    target_words = max(100, min(2000, float(target_words)))
+
+    # Resolve wpm: explicit param > saved setting > default 2.8
+    # (target_words overrides wpm if clip_duration is known — see below)
     if wpm is None:
         wpm = float(get_setting("script_wpm", 2.8))
     wpm = max(1.5, min(5.0, float(wpm)))  # clamp between 1.5 and 5.0
@@ -804,6 +810,13 @@ def script_project(project_id: int, mode: str = "full_movie", wpm: float = None,
     except Exception as e:
         print(f"[script] ffprobe failed: {e} — falling back to analysis-based duration", flush=True)
         clip_duration = None
+
+    # Compute wpm from target_words if clip_duration is known (clip_synced only)
+    if mode == "clip_synced" and clip_duration and clip_duration > 0 and target_words:
+        computed_wpm = target_words / clip_duration
+        computed_wpm = max(1.5, min(5.0, computed_wpm))
+        print(f"[script] target_words={target_words}, clip={clip_duration:.1f}s → wpm={computed_wpm:.2f}", flush=True)
+        wpm = computed_wpm
 
     try:
         if mode == "clip_synced":
@@ -1801,4 +1814,24 @@ def set_batch_default_year(payload: dict):
             raise HTTPException(400, "Year must be a 4-digit year (1900-2100) or empty")
     set_setting("batch_default_year", year)
     return {"year": year, "message": "saved"}
+
+
+@app.get("/api/settings/script_target_words")
+def get_script_target_words():
+    from backend.app.settings_store import get_setting
+    return {"target_words": float(get_setting("script_target_words", 550))}
+
+
+@app.put("/api/settings/script_target_words")
+def set_script_target_words(payload: dict):
+    from backend.app.settings_store import set_setting
+    if "target_words" not in payload:
+        raise HTTPException(400, "target_words is required")
+    try:
+        tw = float(payload["target_words"])
+    except (TypeError, ValueError):
+        raise HTTPException(400, "target_words must be a number")
+    tw = max(100, min(2000, tw))
+    set_setting("script_target_words", tw)
+    return {"target_words": tw, "message": "saved"}
 
