@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-26T05:40:47.687598+00:00",
-  "count": 2,
+  "generated_at": "2026-12-26T05:50:28.904224+00:00",
+  "count": 3,
   "videos": [
     {
       "project_id": 18,
       "movie_title": "Steps (2026)",
       "title": "Steps (2026) \u2014 Full Movie Recap",
       "description": "After being blamed for a magical disaster at the Royal Ball, a misunderstood stepsister must team up with Cinderella to save the kingdom and rewrite their fractured fairy-tale history.\n\n\ud83c\udfac Steps (2026) \u00b7 Animation, Family, Comedy, Adventure, Fantasy\nDirector: Alyce Tzue, John Ripa\nStarring: Ali Wong, Amanda Seyfried, Stephanie Hsu, Nikki Glaser, Daniel Radcliffe\nRating: 7.454/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_18/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T054047Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=6a5e93e4bdcc58931a1a3c3250469de6643170522d971557e966a7bd3ba32432",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_18/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=faa94eaa511c137e912bab51cb54c7f3c8c6d94e193968108fe75eba6cf74b9c",
       "file_size_bytes": 17490639,
       "duration_seconds": 180.02322,
       "uploaded_at": "2026-12-24T19:48:54.921741",
@@ -21,7 +21,7 @@
           "page": "https://incompetech.com",
           "duration": 94,
           "attribution": "\"Senbazuru\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T054047Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d6b5af3d3f16c91ce64c11043bc21aa4e6d1c69a0245f81a55a9718fb3165dca"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=adf576c8e5f607f2207e586498baf981491bd4a1de109a03d91d8d9ed7f2a0f4"
         },
         {
           "title": "Finding Movement",
@@ -32,7 +32,7 @@
           "page": "https://incompetech.com",
           "duration": 116,
           "attribution": "\"Finding Movement\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T054047Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=8744a7bf4e857b8ef0575f605bc4a26d5f712abe702382d8450baf4fad6b91a4"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2d494ca50aa04be1b35f0865db4d8ce8d7294eb080bf1fe99bc93f555e4f8ace"
         },
         {
           "title": "At Launch",
@@ -43,7 +43,7 @@
           "page": "https://incompetech.com",
           "duration": 185,
           "attribution": "\"At Launch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T054047Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2e6d86adc345eb376fe18e70ba3f44e71f084c40f9101d680b935c5aa61c85c0"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e03f374280c02eab02cbde82660f1670dc0702630b9578e5e877cdfd0162e759"
         }
       ]
     },
@@ -52,7 +52,7 @@
       "movie_title": "Clayface (2026)",
       "title": "Clayface (2026) \u2014 Full Movie Recap",
       "description": "After a disfiguring attack, actor Matt Hagen undergoes an experimental treatment that restores his appearance but triggers a terrifying, unstable transformation that threatens his sanity and life.\n\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_39/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T054047Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=f25e51caab2faf8a7955c19f4c7e78eb3aad5ea5504f6e52a18708ea3d28c953",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_39/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=bd96cab42b9cd128e33d5ea6ac1f02e25ff3e17707ec5c186bccd0dc079b3cb2",
       "file_size_bytes": 35975641,
       "duration_seconds": 180.203,
       "uploaded_at": "2026-12-26T05:36:52.087077",
@@ -66,7 +66,7 @@
           "page": "https://incompetech.com",
           "duration": 288,
           "attribution": "\"Night Vigil\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/cfc78b9ca2893fbe.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T054047Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d255686c5bd17aef7c2626cca0fcd4d2a11943964e9c38159fdcee88e811a6a0"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/cfc78b9ca2893fbe.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=46b19df17806a2bcf2e1e80cc17ff4678c1200a14a250c87e8293cd5b629bc41"
         },
         {
           "title": "Past Sadness",
@@ -77,7 +77,41 @@
           "page": "https://incompetech.com",
           "duration": 213,
           "attribution": "\"Past Sadness\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/2825b674faa1d7ff.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T054047Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7a3b604ba41a9ee340f38241bcc835faa39b1155aca3b875b3e1cb893856570b"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/2825b674faa1d7ff.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=6ca5d837ba0f88365266544471a9b76967c79e71bef1e12873c5333c1f339848"
+        }
+      ]
+    },
+    {
+      "project_id": 40,
+      "movie_title": "How to Rob a Bank (2026)",
+      "title": "How to Rob a Bank (2026) \u2014 Full Movie Recap",
+      "description": "A group of social media-savvy bank robbers who film their heists to expose systemic injustice find themselves pursued by a veteran FBI agent and a brilliant hacker.\n\n\ud83c\udfac How to Rob a Bank (2026) \u00b7 Action, Crime, Thriller\nDirector: David Leitch\nStarring: Nicholas Hoult, Zo\u00eb Kravitz, Pete Davidson, John C. Reilly, Anna Sawai\nRating: 6.744/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_40/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=57f1966a6dfdca329a2d31fc47900562110ae612ae2d55aca2b413a878544513",
+      "file_size_bytes": 14323754,
+      "duration_seconds": 180.023031,
+      "uploaded_at": "2026-12-26T05:48:46.414502",
+      "music_candidates": [
+        {
+          "title": "Rynos Theme",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 186,
+          "attribution": "\"Rynos Theme\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/5b98ad11ef833ab4.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=72d81eefc38192ba6f0a6deaf77571fb65d572853c4f4ba005cf96052ceefb12"
+        },
+        {
+          "title": "Black Vortex",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 170,
+          "attribution": "\"Black Vortex\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/bacc67c28312e953.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261226%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261226T055028Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=19099a058933bcbd2beb73f31160d1adc0b2aa272f2e190c476723ed7b38f70b"
         }
       ]
     }
