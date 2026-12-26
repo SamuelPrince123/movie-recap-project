@@ -32,8 +32,19 @@ function groupVoicesByLocale(voices) {
 }
 
 async function loadVoices() {
+  let res = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      res = await window.api.listTTSVoices();
+      break;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+  if (!res) throw lastErr || new Error("Could not load voices");
   try {
-    const res = await window.api.listTTSVoices();
     const opts = groupVoicesByLocale(res.voices || []);
     voiceSelect.innerHTML = "";
     opts.forEach((o) => {
@@ -54,10 +65,22 @@ async function loadVoices() {
 }
 
 async function loadProjects() {
+  let list = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      list = await window.api.listProjects();
+      break;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
   try {
-    const list = await window.api.listProjects();
+    if (!list) throw lastErr || new Error("Could not load projects");
+    const arr = list;
     projectSelect.innerHTML = '<option value="">— select a project —</option>';
-    list.forEach((p) => {
+    arr.forEach((p) => {
       const opt = document.createElement("option");
       opt.value = p.id;
       opt.textContent = `#${p.id} — ${p.movie_title} (${p.status})`;
