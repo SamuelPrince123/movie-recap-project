@@ -68,7 +68,7 @@ window.api = {
   getComparison: (id) => apiRequest(`/api/projects/${id}/comparison`),
   buildStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`, { method: "POST" }),
   getStoryline: (id) => apiRequest(`/api/projects/${id}/storyline`),
-  generateScript: (id, mode = "full_movie", target_words = null) => apiRequest(`/api/projects/${id}/script?mode=${encodeURIComponent(mode)}${target_words ? "&target_words=" + encodeURIComponent(target_words) : ""}`, { method: "POST" }),
+  generateScript: (id, mode = "full_movie", target_words = null, working_target = null) => apiRequest(`/api/projects/${id}/script?mode=${encodeURIComponent(mode)}${target_words ? "&target_words=" + encodeURIComponent(target_words) : ""}${working_target ? "&working_target=" + encodeURIComponent(working_target) : ""}`, { method: "POST" }),
   getScript: (id) => apiRequest(`/api/projects/${id}/script`),
   updateScript: (id, full_script) =>
     apiRequest(`/api/projects/${id}/script`, {
@@ -99,6 +99,11 @@ window.api = {
   setScriptTargetWords: (target_words) => apiRequest("/api/settings/script_target_words", {
     method: "PUT",
     body: JSON.stringify({ target_words }),
+  }),
+  getScriptWorkingTarget: () => apiRequest("/api/settings/script_working_target"),
+  setScriptWorkingTarget: (working_target) => apiRequest("/api/settings/script_working_target", {
+    method: "PUT",
+    body: JSON.stringify({ working_target }),
   }),
   getBatchDefaultYear: () => apiRequest("/api/settings/batch_default_year"),
   setBatchDefaultYear: (year) => apiRequest("/api/settings/batch_default_year", {

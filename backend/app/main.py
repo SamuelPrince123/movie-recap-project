@@ -753,7 +753,7 @@ def get_storyline(project_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/projects/{project_id}/script")
-def script_project(project_id: int, mode: str = "full_movie", wpm: float = None, target_words: float = None, db: Session = Depends(get_db)):
+def script_project(project_id: int, mode: str = "full_movie", wpm: float = None, target_words: float = None, working_target: float = None, db: Session = Depends(get_db)):
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(404, "Project not found")
@@ -770,6 +770,13 @@ def script_project(project_id: int, mode: str = "full_movie", wpm: float = None,
     if target_words is None:
         target_words = float(get_setting("script_target_words", 550))
     target_words = max(100, min(2000, float(target_words)))
+
+    # Resolve working_target: explicit param > saved setting > same as target_words
+    if working_target is None:
+        working_target = float(get_setting("script_working_target", 0))
+    if not working_target or working_target <= 0:
+        working_target = target_words
+    working_target = max(100, min(2000, float(working_target)))
 
     # Resolve wpm: explicit param > saved setting > default 2.8
     # (target_words overrides wpm if clip_duration is known — see below)
@@ -825,11 +832,11 @@ def script_project(project_id: int, mode: str = "full_movie", wpm: float = None,
         print(f"[script] ffprobe failed: {e} — falling back to analysis-based duration", flush=True)
         clip_duration = None
 
-    # Compute wpm from target_words if clip_duration is known (clip_synced only)
-    if mode == "clip_synced" and clip_duration and clip_duration > 0 and target_words:
-        computed_wpm = target_words / clip_duration
+    # Compute wpm from working_target if clip_duration is known (clip_synced only)
+    if mode == "clip_synced" and clip_duration and clip_duration > 0 and working_target:
+        computed_wpm = working_target / clip_duration
         computed_wpm = max(1.5, min(5.0, computed_wpm))
-        print(f"[script] target_words={target_words}, clip={clip_duration:.1f}s → wpm={computed_wpm:.2f}", flush=True)
+        print(f"[script] target_words={target_words}, working_target={working_target}, clip={clip_duration:.1f}s → wpm={computed_wpm:.2f}", flush=True)
         wpm = computed_wpm
 
     try:
@@ -1903,4 +1910,24 @@ def set_script_target_words(payload: dict):
     tw = max(100, min(2000, tw))
     set_setting("script_target_words", tw)
     return {"target_words": tw, "message": "saved"}
+
+
+@app.get("/api/settings/script_working_target")
+def get_script_working_target():
+    from backend.app.settings_store import get_setting
+    return {"working_target": float(get_setting("script_working_target", 0))}
+
+
+@app.put("/api/settings/script_working_target")
+def set_script_working_target(payload: dict):
+    from backend.app.settings_store import set_setting
+    if "working_target" not in payload:
+        raise HTTPException(400, "working_target is required")
+    try:
+        wt = float(payload["working_target"])
+    except (TypeError, ValueError):
+        raise HTTPException(400, "working_target must be a number")
+    wt = max(100, min(2000, wt))
+    set_setting("script_working_target", wt)
+    return {"working_target": wt, "message": "saved"}
 

@@ -14,6 +14,7 @@ const downloadBtn = document.getElementById("download-btn");
 const saveMsg = document.getElementById("save-msg");
 const modeSelect = document.getElementById("script-mode");
 const wpmSelect = document.getElementById("script-wpm");
+const workingTargetSelect = document.getElementById("script-working-target");
 
 // Persist the chosen script mode in localStorage so it survives refresh
 const SCRIPT_MODE_KEY = "script_mode_pref";
@@ -161,12 +162,14 @@ generateBtn.addEventListener("click", async () => {
   const modeLabel = chosenMode === "clip_synced" ? "clip-synced" : "full-movie";
   generateMsg.textContent = `Generating ${modeLabel} script… 20–60 seconds. Uses 1 Gemini call.`;
   const chosenWpm = wpmSelect ? parseFloat(wpmSelect.value) : null;
+  const chosenWorking = workingTargetSelect ? parseFloat(workingTargetSelect.value) : null;
   try {
-    const res = await window.api.generateScript(currentProjectId, chosenMode, chosenWpm);
+    const res = await window.api.generateScript(currentProjectId, chosenMode, chosenWpm, chosenWorking);
     const usedMode = (res.script && res.script.mode) || chosenMode;
     const resScript = res.script || {};
     const totalW = resScript.total_words || 0;
     const targetW = resScript.target_words || chosenWpm;
+    const workingFinal = resScript.working_target_final;
     const matched = resScript.word_count_matched;
     const attempts = resScript.word_count_attempts ? resScript.word_count_attempts.length : 0;
     let genText = `✅ ${usedMode === "clip_synced" ? "Clip-synced" : "Full-movie"} script generated — ${totalW} words`;
@@ -176,6 +179,7 @@ generateBtn.addEventListener("click", async () => {
     }
     if (attempts > 1) {
       genText += ` · auto-adjusted ${attempts}x`;
+      if (workingFinal) genText += ` · used working target ${workingFinal}`;
     }
     generateMsg.textContent = genText;
     showScript(res.script);
@@ -269,5 +273,55 @@ if (wpmSelect) {
   });
   // Load persisted value on page open
   loadWpmFromBackend();
+}
+
+// ---------- Working target (fine-tune) sync ----------
+
+async function loadWorkingTargetFromBackend() {
+  try {
+    const r = await window.api.getScriptWorkingTarget();
+    if (r && typeof r.working_target === "number" && r.working_target > 0 && workingTargetSelect) {
+      const opts = [...workingTargetSelect.options].map(o => parseFloat(o.value));
+      const closest = opts.reduce((a, b) => Math.abs(b - r.working_target) < Math.abs(a - r.working_target) ? b : a);
+      workingTargetSelect.value = String(closest);
+    } else if (wpmSelect && workingTargetSelect) {
+      // working_target setting is 0/empty → default to same as target
+      workingTargetSelect.value = wpmSelect.value;
+    }
+  } catch (e) {
+    console.warn("loadWorkingTarget failed:", e);
+  }
+}
+
+if (workingTargetSelect) {
+  workingTargetSelect.addEventListener("change", async () => {
+    const wt = parseFloat(workingTargetSelect.value);
+    try {
+      await window.api.setScriptWorkingTarget(wt);
+      const hint = document.getElementById("working-target-hint");
+      if (hint) {
+        hint.textContent = `Saved: working target ${wt}. System may adjust if needed.`;
+        hint.style.color = "#4cd6a0";
+        setTimeout(() => { hint.style.color = ""; }, 2500);
+      }
+    } catch (e) {
+      console.error("saveWorkingTarget failed:", e);
+    }
+  });
+  loadWorkingTargetFromBackend();
+}
+
+// When target_words changes, sync working_target to match (if it was equal to old target)
+if (wpmSelect && workingTargetSelect) {
+  let previousTarget = wpmSelect.value;
+  wpmSelect.addEventListener("change", () => {
+    const newTarget = wpmSelect.value;
+    if (workingTargetSelect.value === previousTarget) {
+      workingTargetSelect.value = newTarget;
+      // Also save working target
+      window.api.setScriptWorkingTarget(parseFloat(newTarget)).catch(() => {});
+    }
+    previousTarget = newTarget;
+  });
 }
 

@@ -65,6 +65,22 @@
         Persists on the backend — same setting for all browsers/devices. The system auto-adjusts the internal density until the total words match your target.
       </p>
 
+      <label class="field-label" for="script-working-target">Working target (fine-tune · system may adjust)</label>
+      <select id="script-working-target">
+        <option value="400">400</option>
+        <option value="425">425</option>
+        <option value="450">450</option>
+        <option value="475">475</option>
+        <option value="500" selected>500</option>
+        <option value="525">525</option>
+        <option value="550">550</option>
+        <option value="575">575</option>
+        <option value="600">600</option>
+      </select>
+      <p class="muted" id="working-target-hint" style="margin-top:.25rem;">
+        What the system tries first. If the result isn't ±10 of the target above, the system adjusts this value automatically and retries (up to 4 Gemini calls). Your target above never changes.
+      </p>
+
       <button id="generate-btn" disabled>Generate script</button>
       <button id="regenerate-btn" disabled>Regenerate (1 Gemini call)</button>
       <p id="generate-msg" class="muted"></p>
