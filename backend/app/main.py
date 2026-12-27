@@ -2188,8 +2188,17 @@ def pipeline_cancel(project_id: int, db: Session = Depends(get_db)):
 
 @app.get("/api/pipeline/status")
 def pipeline_status(db: Session = Depends(get_db)):
-    """Return all pipeline projects with stage, state, error."""
+    """Return all pipeline projects with stage, state, error + music + script details."""
     from backend.app.pipeline import get_next_stage
+
+    def _latest_completed(pid, step):
+        return (
+            db.query(Job)
+            .filter(Job.project_id == pid, Job.step_name == step, Job.status == "completed")
+            .order_by(Job.id.desc())
+            .first()
+        )
+
     projects = db.query(Project).filter(
         or_(Project.pipeline_enabled == True,
             Project.pipeline_failed_stage.isnot(None))
@@ -2221,6 +2230,37 @@ def pipeline_status(db: Session = Depends(get_db)):
             state = "disabled"
             display_stage = p.status
 
+        # ---- Music candidates (from video_export job) ----
+        music = []
+        try:
+            ve_job = _latest_completed(p.id, "video_export")
+            if ve_job and ve_job.result_json:
+                ve_data = json.loads(ve_job.result_json)
+                for mc in (ve_data.get("music_candidates") or []):
+                    music.append({
+                        "title": mc.get("title", ""),
+                        "artist": mc.get("artist", ""),
+                        "license": mc.get("license", ""),
+                        "duration": mc.get("duration"),
+                    })
+        except Exception as e:
+            print(f"[pipeline/status] music parse error for #{p.id}: {e}", flush=True)
+
+        # ---- Script word count (from script job) ----
+        script_info = None
+        try:
+            sc_job = _latest_completed(p.id, "script")
+            if sc_job and sc_job.result_json:
+                sc_data = json.loads(sc_job.result_json)
+                script_info = {
+                    "total_words": sc_data.get("total_words"),
+                    "target_words": sc_data.get("target_words"),
+                    "working_target": sc_data.get("working_target_final"),
+                    "matched": sc_data.get("word_count_matched"),
+                }
+        except Exception as e:
+            print(f"[pipeline/status] script parse error for #{p.id}: {e}", flush=True)
+
         result.append({
             "project_id": p.id,
             "movie_title": p.movie_title,
@@ -2232,6 +2272,8 @@ def pipeline_status(db: Session = Depends(get_db)):
             "error": p.pipeline_error,
             "failed_stage": p.pipeline_failed_stage,
             "pipeline_enabled": p.pipeline_enabled,
+            "music": music,
+            "script": script_info,
         })
 
     summary = {
