@@ -84,7 +84,8 @@ function showScript(script) {
     const matched = script.word_count_matched;
     let text = `${total} words`;
     if (target) {
-      text += ` (target: ${target}`;
+      const diff = Math.abs(total - target);
+      text += ` (target: ${target}, off by ${diff}`;
       text += matched ? " ✓" : " ⚠";
       text += ")";
     }
@@ -170,7 +171,8 @@ generateBtn.addEventListener("click", async () => {
     const attempts = resScript.word_count_attempts ? resScript.word_count_attempts.length : 0;
     let genText = `✅ ${usedMode === "clip_synced" ? "Clip-synced" : "Full-movie"} script generated — ${totalW} words`;
     if (targetW) {
-      genText += ` (target: ${targetW}${matched ? " ✓" : " ⚠"})`;
+      const diff = Math.abs(totalW - targetW);
+      genText += ` (target: ${targetW}, off by ${diff}${matched ? " ✓" : " ⚠"})`;
     }
     if (attempts > 1) {
       genText += ` · auto-adjusted ${attempts}x`;

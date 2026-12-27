@@ -328,6 +328,20 @@ def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
     return result
 
 
+def _ffprobe_duration(path) -> float:
+    """Return media duration in seconds using ffprobe."""
+    r = subprocess.run(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        capture_output=True, text=True, check=True,
+    )
+    return float(r.stdout.strip())
+
+
 def _script_has_section_timing(script_data: dict) -> bool:
     """Return True if the script has per-section timing info (B1-exact mode)."""
     sections = script_data.get("sections") or []
@@ -857,6 +871,61 @@ def script_project(project_id: int, mode: str = "full_movie", wpm: float = None,
             script["validation"] = {"error": str(e)}
 
     job.status = "completed"
+    # Auto-adjust loop for target_words (clip_synced only)
+    if mode == "clip_synced" and isinstance(script, dict) and target_words and clip_duration and clip_duration > 0:
+        actual_words = len((script.get("full_script") or "").split())
+        attempt_num = 1
+        attempts_log = [{
+            "attempt": 1,
+            "wpm": round(wpm, 3),
+            "actual_words": actual_words,
+            "target_words": target_words,
+        }]
+        print(f"[script] attempt 1: wpm={wpm:.2f} \u2192 {actual_words} words (target: {target_words})", flush=True)
+
+        while attempt_num < 4:
+            diff_words = abs(actual_words - target_words)
+            if diff_words <= 10:
+                print(f"[script] word count within ±10 words ({diff_words} words off)", flush=True)
+                break
+
+            if actual_words <= 0:
+                break
+
+            new_wpm = wpm * (target_words / actual_words)
+            new_wpm = max(1.5, min(5.0, new_wpm))
+            print(f"[script] adjusting wpm: {wpm:.2f} \u2192 {new_wpm:.2f} (off by {diff_words} words)", flush=True)
+            wpm = new_wpm
+            attempt_num += 1
+
+            try:
+                script = generate_script(
+                    storyline,
+                    analysis=analysis,
+                    mode="clip_synced",
+                    clip_duration=clip_duration,
+                    wpm=wpm,
+                )
+                script, validation = validate_and_fix_script(script, max_retries=1, wpm=wpm)
+                script["validation"] = validation
+            except Exception as e:
+                print(f"[script] retry attempt {attempt_num} failed: {e}", flush=True)
+                break
+
+            actual_words = len((script.get("full_script") or "").split())
+            attempts_log.append({
+                "attempt": attempt_num,
+                "wpm": round(wpm, 3),
+                "actual_words": actual_words,
+                "target_words": target_words,
+            })
+            print(f"[script] attempt {attempt_num}: wpm={wpm:.2f} \u2192 {actual_words} words (target: {target_words})", flush=True)
+
+        script["total_words"] = actual_words
+        script["target_words"] = target_words
+        script["word_count_attempts"] = attempts_log
+        script["word_count_matched"] = abs(actual_words - target_words) <= 10
+
     if isinstance(script, dict):
         script["mode"] = mode
     job.result_json = json.dumps(script)
