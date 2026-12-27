@@ -80,7 +80,7 @@ async function mixMusicWithVideo(videoFile, musicFile, volumePercent, onProgress
   ffmpeg.on("progress", progressCb);
 
   try {
-    await ffmpeg.exec([
+    const exitCode = await ffmpeg.exec([
       "-i", "input.mp4",
       "-stream_loop", "-1", "-i", "music.mp3",
       "-filter_complex",
@@ -93,6 +93,7 @@ async function mixMusicWithVideo(videoFile, musicFile, volumePercent, onProgress
       "-shortest",
       "output.mp4",
     ]);
+    if (exitCode !== 0) throw new Error("FFmpeg could not mix the selected music.");
     const outputData = await ffmpeg.readFile("output.mp4");
     return new File([outputData], videoFile.name, { type: "video/mp4", lastModified: Date.now() });
   } finally {
@@ -922,7 +923,6 @@ async function process(it) {
     let videoId = it.videoId;
     if (!videoId) {
       let uploadFile = it.file;
-      let musicWarn = "";
       if (it.music) {
         setSt(it, "Mixing music (slow on mobile)…");
         try {
@@ -930,16 +930,13 @@ async function process(it) {
             setSt(it, "Music: " + msg);
           });
         } catch (e) {
-          musicWarn = "Music mixing failed: " + (e.message || e) + " ";
-          uploadFile = it.file;
-          console.warn("Music mixing failed:", e);
+          throw new Error("Music mixing failed. Nothing was uploaded. " + (e.message || e));
         }
       }
       setSt(it, "Preparing upload…");
       const v = await uploadVideo(it, uploadFile);
       videoId = v.id;
       it.videoId = videoId;
-      if (musicWarn) $i(it, ".e3").textContent = musicWarn;
       persistUpdate(it.id, { videoId });
     }
     const op = $i(it, ".op");

@@ -7,7 +7,7 @@ const filesCard = document.getElementById("files-card");
 const filesTbody = document.getElementById("files-tbody");
 const actionCard = document.getElementById("action-card");
 const startBatchBtn = document.getElementById("start-batch-btn");
-const autoAnalyzeCheck = document.getElementById("auto-analyze-check");
+const autoPipelineCheck = document.getElementById("auto-pipeline-check");
 const batchProgress = document.getElementById("batch-progress");
 const batchLog = document.getElementById("batch-log");
 const defaultYearInput = document.getElementById("default-year-input");
@@ -282,39 +282,43 @@ async function startBatch() {
     return;
   }
 
-  if (autoAnalyzeCheck.checked) {
-    const first = created[0];
-    addLog("");
-    addLog(`🎯 Auto-running Gemini analysis on the FIRST movie: ${first.project.movie_title}`);
-    addLog(`   → POST /api/projects/${first.project.id}/analyze (30-90 seconds)`);
-    batchProgress.textContent = "Analyzing first movie… (30-90s) — this uses 1 Gemini call";
-
+  if (autoPipelineCheck && autoPipelineCheck.checked) {
+    const ids = created.map((c) => c.project.id);
+    addLog("Starting the full pipeline for uploaded projects…");
+    batchProgress.textContent = "Starting pipeline…";
     try {
-      await window.api.analyzeProject(first.project.id);
-      addLog(`   ✅ Analysis complete for #${first.project.id}`);
-      addLog("");
-      addLog("🎉 Done! Open the Analysis page and pick #" + first.project.id + " to see the result.");
-      batchProgress.textContent = `✅ Complete. Open analysis page → project #${first.project.id}`;
+      const response = await fetch(window.api.baseUrl + "/api/pipeline/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_ids: ids }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || ("HTTP " + response.status));
+      const enabled = new Set(result.enabled || []);
+      const missing = ids.filter((id) => !enabled.has(id));
+      addLog("Pipeline enabled for " + enabled.size + "/" + ids.length + " projects.");
+      if (missing.length) {
+        addLog("Could not enable: " + missing.map((id) => "#" + id).join(", "));
+      }
+      batchProgress.textContent = missing.length
+        ? "Uploads done. Some projects could not start; see the log."
+        : "Pipeline started. Open the Pipeline page to follow progress.";
     } catch (e) {
-      addLog(`   ⚠️ Analysis failed: ${e.message}`);
-      addLog("   (upload still succeeded — you can run analysis manually from the Analysis page)");
-      batchProgress.textContent = `⚠️ Uploads done, analysis failed: ${e.message}`;
+      addLog("Pipeline start failed: " + e.message);
+      addLog("Uploads remain in the studio. Do not upload them again just to retry.");
+      batchProgress.textContent = "Uploads done, but pipeline start failed.";
     }
   } else {
-    addLog("");
-    addLog("Skipped auto-analysis (checkbox unchecked).");
-    batchProgress.textContent = `✅ Uploads done. ${created.length} projects ready.`;
+    addLog("Automatic pipeline start skipped.");
+    batchProgress.textContent = "Uploads done. " + created.length + " projects ready.";
   }
 
   addLog("");
   addLog("Created projects:");
   created.forEach((c) => {
-    addLog(`   #${c.project.id} — ${c.project.movie_title}`);
+    addLog("   #" + c.project.id + " — " + c.project.movie_title);
   });
-
-  addLog("");
-  addLog("👉 Next: open the Dashboard to see all projects, or open Analysis for the first movie.");
-  addLog("   Then run: research → comparison → storyline → script → TTS → video export.");
+  addLog("Open Pipeline to see progress.");
 
   batchRunning = false;
   startBatchBtn.disabled = false;

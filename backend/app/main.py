@@ -375,7 +375,7 @@ def _rebuild_manifest(db: Session) -> dict:
     from backend.app.cloud_storage import upload_file
     from backend.app.manifest import regenerate_manifest
 
-    projects = db.query(Project).filter(Project.status == "video_ready").all()
+    projects = db.query(Project).filter(Project.status.in_(("video_ready", "published"))).all()
     entries = []
     for p in projects:
         job = _latest_completed_job(db, p.id, "video_export")
