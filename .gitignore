@@ -37,3 +37,4 @@ backend/music_library/
 backend/settings.json
 backend/worker.pid
 backend/worker.log
+backend/music_history.json

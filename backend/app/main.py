@@ -275,6 +275,7 @@ def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
             pass
 
     from backend.app.music import derive_query, find_music, download_track, track_cache_key
+    from backend.app.music_history import record_use
     from backend.app.cloud_storage import upload_file as _b2_upload, object_exists
     from concurrent.futures import ThreadPoolExecutor
 
@@ -305,6 +306,7 @@ def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
             cache_key = track_cache_key(t)
             if object_exists(cache_key):
                 print(f"[music]   [{i}/{len(candidates)}] {t['title'][:40]} -> CACHE HIT", flush=True)
+                record_use(cache_key, project.id)
                 return {
                     "b2_key": cache_key,
                     "title": t["title"],
@@ -322,6 +324,7 @@ def _ensure_music_for_project(db: Session, project, job, result: dict) -> dict:
             local_path = tmp_dir / f"track_{i}.mp3"
             download_track(t, local_path)
             _b2_upload(local_path, cache_key)
+            record_use(cache_key, project.id)
             try:
                 local_path.unlink()
             except Exception:

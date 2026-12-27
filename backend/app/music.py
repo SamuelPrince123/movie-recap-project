@@ -17,6 +17,8 @@ from urllib.parse import quote
 
 import requests
 
+from backend.app.music_history import get_usage
+
 UA = {"User-Agent": "MovieRecapStudio/1.0 (personal video project)"}
 MIN_SEC = 30
 MAX_SEC = 900  # 15 min max
@@ -122,9 +124,13 @@ def _search_incompetech(query, limit=10):
         if score and p.get("filename"):
             scored.append((score, p))
     scored.sort(key=lambda s: -s[0])
+    # Take a wide pool of top-scoring matches, then shuffle for variety
+    import random
+    wide_pool = scored[:min(len(scored), max(limit * 5, 100))]
+    random.shuffle(wide_pool)
     base = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
     out = []
-    for _, p in scored[:limit]:
+    for _, p in wide_pool[:limit]:
         title = p.get("title", "Untitled")
         t = _make_track(
             "Incompetech", title, "Kevin MacLeod", "CC BY",
@@ -252,9 +258,13 @@ def _search_local(query, limit=10):
 def find_music(query, limit=6):
     """Search across sources and return up to `limit` unique tracks.
 
-    Returns list of dicts with keys:
-      source, title, artist, license, url, page, duration, attribution, license_url
+    Variety strategy:
+      - Fetch wide pool (5x more candidates)
+      - Randomize within each source's matching results
+      - Prefer tracks NEVER used before (via music_history)
+      - Fill remaining slots with least-recently-used tracks
     """
+    import random
     results = []
     seen = set()
 
@@ -265,16 +275,17 @@ def find_music(query, limit=6):
                 seen.add(key)
                 results.append(t)
 
-    # Round-robin across sources so the result set has variety
-    local = _search_local(query, limit=limit)
-    incompetech = _search_incompetech(query, limit=limit * 2)
-    openverse = _search_openverse(query, limit=limit)
-    archive = _search_ia(query, limit=limit)
+    # Fetch wide pool — gives real choice
+    fetch_n = limit * 5
+    local = _search_local(query, limit=fetch_n)
+    incompetech = _search_incompetech(query, limit=fetch_n * 4)
+    openverse = _search_openverse(query, limit=fetch_n)
+    archive = _search_ia(query, limit=fetch_n)
 
-    # Interleave: local first (user-curated), then alternate Incompetech + Openverse + IA
+    # Interleave (local first, then round-robin)
     add(local)
     pools = [incompetech, openverse, archive]
-    while any(pools) and len(results) < limit * 2:
+    while any(pools) and len(results) < limit * fetch_n * 2:
         for pool in pools:
             if pool:
                 add([pool.pop(0)])
@@ -285,7 +296,30 @@ def find_music(query, limit=6):
         if t.get("duration") is None or MIN_SEC <= t["duration"] <= MAX_SEC
     ]
 
-    return results[:limit]
+    if not results:
+        return []
+
+    # Prefer unused tracks — separate into fresh + used buckets
+    fresh = []
+    used = []
+    for t in results:
+        usage = get_usage(track_cache_key(t))
+        if usage:
+            used.append((t, usage.get("use_count", 0)))
+        else:
+            fresh.append(t)
+
+    # Shuffle fresh, sort used by use_count (least used first)
+    random.shuffle(fresh)
+    used.sort(key=lambda x: x[1])
+    used_tracks = [t for t, _ in used]
+
+    # Take from fresh first, fill with least-used if needed
+    final = fresh[:limit]
+    if len(final) < limit:
+        final.extend(used_tracks[:limit - len(final)])
+
+    return final[:limit]
 
 
 def download_track(track, output_path):
