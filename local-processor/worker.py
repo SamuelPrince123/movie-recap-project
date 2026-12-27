@@ -9,6 +9,13 @@ Stop with: Ctrl + C
 import os
 import subprocess
 import sys
+
+# Force UTF-8 stdout/stderr — Windows redirects to log file with cp1252 default
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
 import time
 from pathlib import Path
 

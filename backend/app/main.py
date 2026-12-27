@@ -1,4 +1,6 @@
 import json
+import asyncio
+from contextlib import asynccontextmanager
 import subprocess
 import os
 import sys
@@ -10,11 +12,11 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from backend.app.comparison import compare_sources
-from backend.app.database import Job, Project, get_db, init_db
+from backend.app.database import Job, Project, SessionLocal, get_db, init_db
 from backend.app.gemini_analysis import analyze_video
 from backend.app.research import research_movie
 from backend.app.schemas import ProjectCreate, ProjectOut, TTSRequest
@@ -31,7 +33,34 @@ except ImportError:
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-app = FastAPI(title="Movie Recap Studio API", version="1.3.0")
+@asynccontextmanager
+async def app_lifespan(app):
+    """Start pipeline manager on startup, cancel on shutdown."""
+    # Reset any stale pipeline_stage from a crashed previous run
+    try:
+        with SessionLocal() as db:
+            db.query(Project).filter(Project.pipeline_stage.isnot(None)).update(
+                {Project.pipeline_stage: None}
+            )
+            db.commit()
+    except Exception as e:
+        print(f"[pipeline] startup reset error: {e}", flush=True)
+
+    from backend.app.pipeline import pipeline_manager
+    task = asyncio.create_task(pipeline_manager())
+    print("[pipeline] lifespan started", flush=True)
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        print("[pipeline] lifespan stopped", flush=True)
+
+
+app = FastAPI(lifespan=app_lifespan, title="Movie Recap Studio API", version="1.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -2059,11 +2088,18 @@ def worker_ensure():
         with open(WORKER_LOG_FILE, "a", encoding="utf-8") as log:
             log.write(f"\n\n=== Worker started at {datetime.utcnow().isoformat()} ===\n")
             log.flush()
+            # Force UTF-8 for the child's stdout/stderr — otherwise Windows uses cp1252
+            # and Unicode characters (↓, ❌, ✓) crash the print() calls
+            env = os.environ.copy()
+            env["PYTHONIOENCODING"] = "utf-8"
+            env["PYTHONUTF8"] = "1"
+            env["PYTHONUNBUFFERED"] = "1"
             proc = subprocess.Popen(
                 [sys.executable, str(WORKER_SCRIPT)],
                 stdout=log,
                 stderr=subprocess.STDOUT,
                 cwd=str(WORKER_SCRIPT.parent.parent),
+                env=env,
                 creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
             )
         WORKER_PID_FILE.write_text(str(proc.pid), encoding="utf-8")
@@ -2093,4 +2129,115 @@ def worker_stop():
         return {"running": False, "message": f"Worker {pid} stopped"}
     except Exception as e:
         raise HTTPException(500, f"Failed to stop worker: {e}")
+
+# ---------- Pipeline automation endpoints ----------
+
+@app.post("/api/pipeline/start")
+def pipeline_start(payload: dict, db: Session = Depends(get_db)):
+    """Enable pipeline for a list of project IDs."""
+    ids = payload.get("project_ids") or []
+    if not ids:
+        raise HTTPException(400, "project_ids is required and must be a non-empty list")
+    updated = []
+    for pid in ids:
+        p = db.get(Project, pid)
+        if p and p.status in ("uploaded", "analyzed", "researched", "compared",
+                              "storyline_ready", "script_ready", "tts_ready",
+                              "video_ready"):
+            p.pipeline_enabled = True
+            p.pipeline_error = None
+            updated.append(pid)
+    db.commit()
+    return {"enabled": updated, "count": len(updated)}
+
+
+@app.post("/api/pipeline/continue/{project_id}")
+def pipeline_continue(project_id: int, db: Session = Depends(get_db)):
+    """Resume a failed project - restores status to just before failed stage."""
+    from backend.app.pipeline import STAGE_TO_PREV_STATUS
+    p = db.get(Project, project_id)
+    if not p:
+        raise HTTPException(404, "Project not found")
+    failed_stage = p.pipeline_failed_stage
+    if not failed_stage:
+        raise HTTPException(400, "No failed stage to continue")
+    prev = STAGE_TO_PREV_STATUS.get(failed_stage)
+    if prev:
+        p.status = prev
+    p.pipeline_enabled = True
+    p.pipeline_stage = None
+    p.pipeline_failed_stage = None
+    p.pipeline_error = None
+    db.commit()
+    return {"status": "resumed", "project_id": project_id, "next_stage": failed_stage}
+
+
+@app.post("/api/pipeline/cancel/{project_id}")
+def pipeline_cancel(project_id: int, db: Session = Depends(get_db)):
+    """Disable pipeline for a project."""
+    p = db.get(Project, project_id)
+    if not p:
+        raise HTTPException(404, "Project not found")
+    p.pipeline_enabled = False
+    db.commit()
+    return {"status": "cancelled", "project_id": project_id}
+
+
+@app.get("/api/pipeline/status")
+def pipeline_status(db: Session = Depends(get_db)):
+    """Return all pipeline projects with stage, state, error."""
+    from backend.app.pipeline import get_next_stage
+    projects = db.query(Project).filter(
+        or_(Project.pipeline_enabled == True,
+            Project.pipeline_failed_stage.isnot(None))
+    ).order_by(Project.id.asc()).all()
+
+    result = []
+    for p in projects:
+        next_stage = get_next_stage(p)
+        if p.pipeline_stage:
+            state = "running"
+            display_stage = p.pipeline_stage
+        elif p.pipeline_failed_stage:
+            state = "failed"
+            display_stage = p.pipeline_failed_stage
+        elif p.status == "published":
+            state = "done"
+            display_stage = "published"
+        elif p.pipeline_enabled:
+            if p.status in ("queued_for_export", "video_processing"):
+                state = "waiting_worker"
+                display_stage = "video_export"
+            elif next_stage:
+                state = "queued"
+                display_stage = next_stage
+            else:
+                state = "done"
+                display_stage = p.status
+        else:
+            state = "disabled"
+            display_stage = p.status
+
+        result.append({
+            "project_id": p.id,
+            "movie_title": p.movie_title,
+            "status": p.status,
+            "current_stage": p.pipeline_stage,
+            "next_stage": next_stage,
+            "display_stage": display_stage,
+            "state": state,
+            "error": p.pipeline_error,
+            "failed_stage": p.pipeline_failed_stage,
+            "pipeline_enabled": p.pipeline_enabled,
+        })
+
+    summary = {
+        "running": sum(1 for x in result if x["state"] == "running"),
+        "queued": sum(1 for x in result if x["state"] == "queued"),
+        "waiting_worker": sum(1 for x in result if x["state"] == "waiting_worker"),
+        "failed": sum(1 for x in result if x["state"] == "failed"),
+        "done": sum(1 for x in result if x["state"] == "done"),
+        "total": len(result),
+    }
+    return {"summary": summary, "projects": result}
 

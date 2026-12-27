@@ -2,6 +2,7 @@ from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     ForeignKey,
@@ -39,6 +40,12 @@ class Project(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     error_message = Column(Text, nullable=True)
 
+    # Pipeline automation fields
+    pipeline_enabled = Column(Boolean, default=False)          # user enabled pipeline
+    pipeline_stage = Column(String(32), nullable=True)         # currently running stage
+    pipeline_failed_stage = Column(String(32), nullable=True)  # last failed stage (for Continue)
+    pipeline_error = Column(Text, nullable=True)               # last error message
+
     jobs = relationship("Job", back_populates="project", cascade="all, delete-orphan")
 
 
@@ -65,6 +72,23 @@ class Job(Base):
 def init_db():
     """Create tables if they don't exist yet. Safe to call repeatedly."""
     Base.metadata.create_all(bind=engine)
+    # Migration: ensure pipeline columns exist on older DBs
+    import sqlite3
+    try:
+        _db = sqlite3.connect(str(DB_PATH))
+        cols = [r[1] for r in _db.execute("PRAGMA table_info(projects)")]
+        for col, coltype in [
+            ("pipeline_enabled", "BOOLEAN DEFAULT 0"),
+            ("pipeline_stage", "TEXT"),
+            ("pipeline_failed_stage", "TEXT"),
+            ("pipeline_error", "TEXT"),
+        ]:
+            if col not in cols:
+                _db.execute(f"ALTER TABLE projects ADD COLUMN {col} {coltype}")
+        _db.commit()
+        _db.close()
+    except Exception as e:
+        print(f"[migration] warning: {e}", flush=True)
 
 
 def get_db():
