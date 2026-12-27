@@ -59,3 +59,19 @@ form.addEventListener("submit", async (e) => {
 });
 
 refreshAll();
+
+// ---------- Auto-ensure worker is running ----------
+
+async function ensureWorkerRunning() {
+  try {
+    const res = await window.api.ensureWorker();
+    if (res && res.running) {
+      console.log("Worker running (PID " + res.pid + ")");
+    }
+  } catch (e) {
+    console.warn("ensureWorker failed:", e);
+  }
+}
+
+ensureWorkerRunning();
+

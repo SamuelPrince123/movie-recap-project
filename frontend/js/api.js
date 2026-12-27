@@ -106,6 +106,8 @@ window.api = {
     body: JSON.stringify({ working_target }),
   }),
   getBatchDefaultYear: () => apiRequest("/api/settings/batch_default_year"),
+  ensureWorker: () => apiRequest("/api/worker/ensure", { method: "POST" }),
+  workerStatus: () => apiRequest("/api/worker/status"),
   setBatchDefaultYear: (year) => apiRequest("/api/settings/batch_default_year", {
     method: "PUT",
     body: JSON.stringify({ year }),

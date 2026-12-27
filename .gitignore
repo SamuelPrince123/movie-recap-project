@@ -35,3 +35,5 @@ local-processor/work/
 backend/cache/
 backend/music_library/
 backend/settings.json
+backend/worker.pid
+backend/worker.log
