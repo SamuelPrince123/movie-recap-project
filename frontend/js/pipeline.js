@@ -4,6 +4,7 @@ const banner = document.getElementById("status-banner");
 const summaryBox = document.getElementById("summary-box");
 const projectsBox = document.getElementById("projects-box");
 
+let pipelineShown = 10;  // pagination
 let refreshTimer = null;
 const STAGE_LABELS = {
   analysis: "🔍 Analysis",
@@ -56,7 +57,7 @@ function renderProjects(projects) {
     return;
   }
   projectsBox.innerHTML = "";
-  projects.forEach((p) => {
+  projects.slice().reverse().slice(0, pipelineShown).forEach((p) => {
     const card = document.createElement("div");
     card.className = "mini-card";
     card.style.marginBottom = ".75rem";
@@ -139,6 +140,22 @@ function renderProjects(projects) {
 
     projectsBox.appendChild(card);
   });
+  // Show more button if there are more projects
+  if (projects.length > pipelineShown) {
+    const moreDiv = document.createElement("div");
+    moreDiv.style.textAlign = "center";
+    moreDiv.style.marginTop = "1rem";
+    const moreCount = Math.min(10, projects.length - pipelineShown);
+    const btn = document.createElement("button");
+    btn.className = "btn-small";
+    btn.textContent = `Show ${moreCount} more (${projects.length - pipelineShown} left)`;
+    btn.addEventListener("click", () => {
+      pipelineShown += 10;
+      refresh();
+    });
+    moreDiv.appendChild(btn);
+    projectsBox.appendChild(moreDiv);
+  }
 }
 
 function escapeHtml(s) {

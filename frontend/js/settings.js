@@ -3,6 +3,7 @@ const banner = document.getElementById("status-banner");
 const apiStatus = document.getElementById("api-status");
 const usageToday = document.getElementById("usage-today");
 const storageTotal = document.getElementById("storage-total");
+let storageFoldersShown = 10;  // pagination
 const storageDetail = document.getElementById("storage-detail");
 const projectsTotal = document.getElementById("projects-total");
 const recentJobsBody = document.getElementById("recent-jobs-body");
@@ -60,7 +61,7 @@ async function loadSummary() {
     // Storage
     storageTotal.textContent = `Total: ${humanSize(s.storage.total_bytes)} across ${s.storage.project_folders.length} project folder(s)`;
     storageDetail.innerHTML = "";
-    s.storage.project_folders.forEach((f) => {
+    s.storage.project_folders.slice().reverse().slice(0, storageFoldersShown).forEach((f) => {
       const div = document.createElement("div");
       div.className = "mini-card";
       div.innerHTML = `
@@ -69,6 +70,21 @@ async function loadSummary() {
       `;
       storageDetail.appendChild(div);
     });
+    if (s.storage.project_folders.length > storageFoldersShown) {
+      const moreDiv = document.createElement("div");
+      moreDiv.style.textAlign = "center";
+      moreDiv.style.marginTop = ".75rem";
+      const moreCount = Math.min(10, s.storage.project_folders.length - storageFoldersShown);
+      const btn = document.createElement("button");
+      btn.className = "btn-small";
+      btn.textContent = `Show ${moreCount} more (${s.storage.project_folders.length - storageFoldersShown} left)`;
+      btn.addEventListener("click", () => {
+        storageFoldersShown += 10;
+        loadSummary();
+      });
+      moreDiv.appendChild(btn);
+      storageDetail.appendChild(moreDiv);
+    }
 
     // Projects total
     projectsTotal.textContent = `${s.projects.total} project(s) in the database.`;

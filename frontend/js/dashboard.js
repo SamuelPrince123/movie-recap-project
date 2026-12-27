@@ -3,6 +3,7 @@
 const banner = document.getElementById("status-banner");
 const healthInfo = document.getElementById("health-info");
 const projectCount = document.getElementById("project-count");
+let projectsShown = 10;  // pagination: show 10 at a time
 const projectList = document.getElementById("project-list");
 const form = document.getElementById("create-form");
 const titleInput = document.getElementById("movie-title");
@@ -22,12 +23,14 @@ async function refreshAll() {
 
   try {
     const projects = await window.api.listProjects();
-    projectCount.textContent = `${projects.length} project(s)`;
+    projectCount.textContent = projectsShown < projects.length
+      ? `Showing ${projectsShown} of ${projects.length} project(s) — newest first`
+      : `${projects.length} project(s)`;
     projectList.innerHTML = "";
     if (projects.length === 0) {
       projectList.innerHTML = '<li class="muted">No projects yet. Create one above.</li>';
     } else {
-      projects.forEach((p) => {
+      projects.slice(0, projectsShown).forEach((p) => {
         const li = document.createElement("li");
         li.innerHTML = `
           <span class="proj-id">#${p.id}</span>
@@ -37,6 +40,21 @@ async function refreshAll() {
         `;
         projectList.appendChild(li);
       });
+      if (projectsShown < projects.length) {
+        const moreLi = document.createElement("li");
+        moreLi.style.textAlign = "center";
+        moreLi.style.marginTop = ".75rem";
+        const moreCount = Math.min(10, projects.length - projectsShown);
+        const btn = document.createElement("button");
+        btn.className = "btn-small";
+        btn.textContent = `Show ${moreCount} more (${projects.length - projectsShown} left)`;
+        btn.addEventListener("click", () => {
+          projectsShown += 10;
+          refreshAll();
+        });
+        moreLi.appendChild(btn);
+        projectList.appendChild(moreLi);
+      }
     }
   } catch (e) {
     projectCount.textContent = "Could not load projects — backend offline?";
