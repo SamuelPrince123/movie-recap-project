@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-27T19:37:03.429036+00:00",
-  "count": 10,
+  "generated_at": "2026-12-27T19:43:50.192467+00:00",
+  "count": 11,
   "videos": [
     {
       "project_id": 18,
       "movie_title": "Steps (2026)",
       "title": "Steps (2026) \u2014 Full Movie Recap",
       "description": "After being blamed for a magical disaster at the Royal Ball, a misunderstood stepsister must team up with Cinderella to save the kingdom and rewrite their fractured fairy-tale history.\n\n\ud83c\udfac Steps (2026) \u00b7 Animation, Family, Comedy, Adventure, Fantasy\nDirector: Alyce Tzue, John Ripa\nStarring: Ali Wong, Amanda Seyfried, Stephanie Hsu, Nikki Glaser, Daniel Radcliffe\nRating: 7.454/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_18/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=1a8aecbe4100cd3212c05e67f8b34fb10a149fbbc42929c9245af168d91f3e16",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_18/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c2345aafbb0724713032f08037cdb3bba02ac126c64ccee884ec08eb0884ca05",
       "file_size_bytes": 17490639,
       "duration_seconds": 180.02322,
       "uploaded_at": "2026-12-24T19:48:54.921741",
@@ -21,7 +21,7 @@
           "page": "https://incompetech.com",
           "duration": 94,
           "attribution": "\"Senbazuru\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=85a9f066ee53d97da2f24be0c8e33b4a1e03eb39028395c6f7099fc7af8ac304"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_1.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=9b2387ff152d3b6a27a28647e52395dd5a82d5b854cdbd5a70fa6c928ad29db4"
         },
         {
           "title": "Finding Movement",
@@ -32,7 +32,7 @@
           "page": "https://incompetech.com",
           "duration": 116,
           "attribution": "\"Finding Movement\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=f628c3614e077560e4485c9a16e9e185dcdd6f26325d9bd0c33ff94b581bc153"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_2.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=39f9b6d70194a575753353cdbf432351a9d68a4d9098dee88364c65e5822ede5"
         },
         {
           "title": "At Launch",
@@ -43,7 +43,7 @@
           "page": "https://incompetech.com",
           "duration": 185,
           "attribution": "\"At Launch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=669994740d440a4d9f99b0d4a815612314109a02af3662aa9ff4e9f5c0728bc6"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/project_18/track_3.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c29dfd46d907889bebeba7e3a27b024431ffd66e6da0bcc56554830a7dca37de"
         }
       ]
     },
@@ -52,7 +52,7 @@
       "movie_title": "How to Rob a Bank (2026)",
       "title": "How to Rob a Bank (2026) \u2014 Full Movie Recap",
       "description": "A group of social media-savvy bank robbers who film their heists to expose systemic injustice find themselves pursued by a veteran FBI agent and a brilliant hacker.\n\n\ud83c\udfac How to Rob a Bank (2026) \u00b7 Action, Crime, Thriller\nDirector: David Leitch\nStarring: Nicholas Hoult, Zo\u00eb Kravitz, Pete Davidson, John C. Reilly, Anna Sawai\nRating: 6.744/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_40/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d1b3f3103567db70e650ff4852606e410a7703620a5eded798517cd028fa4dbb",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_40/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=264b4743464935ea4b78cf0b2dd0e5c873b762767d6ed9b1a59a4b864a029556",
       "file_size_bytes": 14323754,
       "duration_seconds": 180.023031,
       "uploaded_at": "2026-12-26T05:48:46.414502",
@@ -66,7 +66,7 @@
           "page": "https://incompetech.com",
           "duration": 208,
           "attribution": "\"Shadowlands 2 - Bridge\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/514918b7553ad879.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7ba2bf07754b3f74d3cab11bea0e12fd0c2570ba84d6e4719fa1616458759079"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/514918b7553ad879.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e760e3dcb5d14c35eafeb9e400ca26d4bc4b82b1e324c0b7f79cf6367d7d4da3"
         },
         {
           "title": "New Hero in Town",
@@ -77,7 +77,7 @@
           "page": "https://incompetech.com",
           "duration": 57,
           "attribution": "\"New Hero in Town\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/d1a90ef8a038a6ab.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c5e270b6e3d5e34f913c2a0663ee1bfbf70458bd1d46779c285a3b82d70acc47"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/d1a90ef8a038a6ab.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=8dafc4be0b4d68a10b439c12a130227cb12e3781800b19cd8c1cd1a0e58ba9dd"
         }
       ]
     },
@@ -86,7 +86,7 @@
       "movie_title": "Paper Tiger (2026)",
       "title": "Paper Tiger (2026) \u2014 Full Movie Recap",
       "description": "Two brothers in 1986 Queens find their family's safety and bond shattered after they become entangled in a dangerous scheme involving the Russian mafia.\n\n\ud83c\udfac Paper Tiger (2026) \u00b7 Crime, Drama, Thriller\nDirector: James Gray\nStarring: Adam Driver, Miles Teller, Scarlett Johansson, Gavin Goudey, Roman Engel\nRating: 7.064/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_44/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=3da6fab25d0fc54aab7262249419595100f29297324ee9ae809b9eaf7e258362",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_44/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d3fa13a05526ece9b022ec91f82360d7f7dbaa45a2ae0c67187975552c0017d6",
       "file_size_bytes": 13028730,
       "duration_seconds": 180.203,
       "uploaded_at": "2026-12-27T16:43:55.882639",
@@ -100,7 +100,7 @@
           "page": "https://incompetech.com",
           "duration": 192,
           "attribution": "\"Satiate - only strings\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/8e9663a7527efdef.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=79ce9ba4ed1dc021985d18173ec8bd11cacddcbc083bcad5708cde3a5ad5fc6b"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/8e9663a7527efdef.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=80c30e60d276d89f1f26bf3206b76a71c96385d06d5812cf0b32fc65863f5483"
         },
         {
           "title": "Satiate",
@@ -111,7 +111,7 @@
           "page": "https://incompetech.com",
           "duration": 192,
           "attribution": "\"Satiate\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/6512edc71f728168.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=5e58e0936e8993b653f81f59f6e8b0811c11ec5e90b712bfe32b03fe430c3a52"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/6512edc71f728168.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=50b4c72511315f721c99a04dc8d11d85e2239e28b75ba36594231df386239507"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "movie_title": "Clayface (2026)",
       "title": "Clayface (2026) \u2014 Full Movie Recap",
       "description": "After a brutal disfigurement, a desperate actor undergoes an experimental nanite treatment that restores his appearance but grants him unstable, shape-shifting powers that lead him down a path of murderous vengeance.\n\n\ud83c\udfac Clayface (2026) \u00b7 Horror, Thriller, Science Fiction\nDirector: James Watkins\nStarring: Tom Rhys Harries, Naomi Ackie, Eddie Marsan, Max Minghella, David Dencik\nRating: 7.727/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_45/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=75ae76eade1b943c914860335581e2d9929b41a4c684d5fc74e8ce3b742f77e6",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_45/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=5c22b77ec52bc3d56029fb21fbd54f13ed91c5c638d08675d109342d61669038",
       "file_size_bytes": 35877249,
       "duration_seconds": 180.203,
       "uploaded_at": "2026-12-27T17:16:30.566254",
@@ -134,7 +134,7 @@
           "page": "https://incompetech.com",
           "duration": 352,
           "attribution": "\"Controlled Chaos\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/ce76eb8e35cbb48d.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a3fce37e00bca2a611b4d8c70b2f93f86a5c0102aad1e5505d5ba165d211888d"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/ce76eb8e35cbb48d.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=51a9502d8378495e270257dc318e3856d61a89eb52730bc338067c19ee260992"
         },
         {
           "title": "Constancy Part Two",
@@ -145,7 +145,7 @@
           "page": "https://incompetech.com",
           "duration": 64,
           "attribution": "\"Constancy Part Two\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/41afcab80fedb757.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a2d78e9a3f8325ef34eeaed48de94be094aab8906ec94e14fb8890f3e967713b"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/41afcab80fedb757.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=f023755b35a4c260c0cdeca62290b63bdfe5eb4b75f0133b924c8fce8d8eea19"
         }
       ]
     },
@@ -154,7 +154,7 @@
       "movie_title": "How to Rob a Bank (2026)",
       "title": "How to Rob a Bank (2026) \u2014 Full Movie Recap",
       "description": "A group of social media-savvy bank robbers, driven by personal tragedy and systemic injustice, broadcast their heists online while being pursued by a veteran FBI agent and a reluctant hacker.\n\n\ud83c\udfac How to Rob a Bank (2026) \u00b7 Action, Crime, Thriller\nDirector: David Leitch\nStarring: Nicholas Hoult, Zo\u00eb Kravitz, Pete Davidson, John C. Reilly, Anna Sawai\nRating: 6.7/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_46/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2f5efda04e8d5aaa26afbeb21219b6221612556951031d9c90c1e5349b757035",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_46/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ad0ae3b7a3a99318bbcef4e11e57dc75feb3325ff573b1d4cbf1049f4abc2f2c",
       "file_size_bytes": 14551588,
       "duration_seconds": 180.023031,
       "uploaded_at": "2026-12-27T17:18:11.465823",
@@ -168,7 +168,7 @@
           "page": "https://incompetech.com",
           "duration": 204,
           "attribution": "\"Rhinoceros\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/d40ad1d943d6552f.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=f808f18d3367d338f9e382043f3634e3bd404f12b98f8d2ba22ac1d384607013"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/d40ad1d943d6552f.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a75b211941a34792c0ccd2c5867dc9729e86be236f800a02c7dd077fc53684bd"
         },
         {
           "title": "Some Amount of Evil",
@@ -179,7 +179,7 @@
           "page": "https://incompetech.com",
           "duration": 123,
           "attribution": "\"Some Amount of Evil\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/0e9cd62ba6e6b95f.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=28d15d146be327ab9b67912446ec471bbfda5d85b2240f4b76c9329213f77c6c"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/0e9cd62ba6e6b95f.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=573da146f8a0f670522e04fa0dafed0e2ff76fb447ba1cbd23894c1032ab54d0"
         }
       ]
     },
@@ -188,7 +188,7 @@
       "movie_title": "Paper Tiger (2026)",
       "title": "Paper Tiger (2026) \u2014 Full Movie Recap",
       "description": "Two brothers in 1980s Queens find their lives and family safety jeopardized after they become entangled in a dangerous scheme involving the Russian mafia.\n\n\ud83c\udfac Paper Tiger (2026) \u00b7 Crime, Drama, Thriller\nDirector: James Gray\nStarring: Adam Driver, Miles Teller, Scarlett Johansson, Gavin Goudey, Roman Engel\nRating: 7.064/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_47/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=82f22a17c86c29dbde8482c10fe85a8a60e16f19a91d0319cd268e4dfa81fe1e",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_47/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d776a7f6ba4ca302ad906c6c4bc91700ee76c1e8a0d8ca4cf1693ea6f026064d",
       "file_size_bytes": 13643692,
       "duration_seconds": 180.203,
       "uploaded_at": "2026-12-27T17:19:42.820620",
@@ -202,7 +202,7 @@
           "page": "https://incompetech.com",
           "duration": 192,
           "attribution": "\"Satiate - only strings\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/8e9663a7527efdef.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=79ce9ba4ed1dc021985d18173ec8bd11cacddcbc083bcad5708cde3a5ad5fc6b"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/8e9663a7527efdef.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=80c30e60d276d89f1f26bf3206b76a71c96385d06d5812cf0b32fc65863f5483"
         },
         {
           "title": "Satiate",
@@ -213,7 +213,7 @@
           "page": "https://incompetech.com",
           "duration": 192,
           "attribution": "\"Satiate\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/6512edc71f728168.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=5e58e0936e8993b653f81f59f6e8b0811c11ec5e90b712bfe32b03fe430c3a52"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/6512edc71f728168.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=50b4c72511315f721c99a04dc8d11d85e2239e28b75ba36594231df386239507"
         }
       ]
     },
@@ -222,7 +222,7 @@
       "movie_title": "Club Kid (2026)",
       "title": "Club Kid (2026) \u2014 Full Movie Recap",
       "description": "A hedonistic New York City club promoter finds his life transformed when he is unexpectedly forced to care for the ten-year-old son he never knew he had.\n\n\ud83c\udfac Club Kid (2026) \u00b7 Drama, Comedy\nDirector: Jordan Firstman\nStarring: Jordan Firstman, Reggie Absolom, Cara Delevingne, Diego Calva, Kirby Howell-Baptiste\nRating: 7.824/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_48/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=84d2ab89f47e5e02918b6e14384298cc8cbe4c920d99bc12f8d3ed0e72e657b7",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_48/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2bcd142a6553a3449bbb06be6cd99f27f60ae8392692ac1ac164fc7e5ad9387a",
       "file_size_bytes": 13528308,
       "duration_seconds": 180.203,
       "uploaded_at": "2026-12-27T19:26:04.639002",
@@ -236,7 +236,7 @@
           "page": "https://incompetech.com",
           "duration": 192,
           "attribution": "\"Two Finger Johnny\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/f8f6031396879c61.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=042344893d03320ed92e6cdc5efbd2d02f0703c129bd5532f624c72397f2886e"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/f8f6031396879c61.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=807c23e79312575dba92dfda6f329e98259bebad748d8a777627ed38e87b4a04"
         },
         {
           "title": "Crowd Hammer",
@@ -247,7 +247,7 @@
           "page": "https://incompetech.com",
           "duration": 207,
           "attribution": "\"Crowd Hammer\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/af229d3a6ebcb464.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e9191f138a8e858242072801b385d9aa5b6a16318fd2d609ee324604d03832a9"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/af229d3a6ebcb464.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=8b496d838bd89b44e88c011a8f87f3e994670c62c52facb1e2fd995df2edaf5c"
         }
       ]
     },
@@ -256,7 +256,7 @@
       "movie_title": "Ebenezer (2026)",
       "title": "Ebenezer (2026) \u2014 Full Movie Recap",
       "description": "A cold-hearted Victorian miser is forced to confront his past, present, and future through a series of supernatural encounters that offer him a final chance at redemption.\n\n\ud83c\udfac Ebenezer (2026) \u00b7 Fantasy, Comedy\nDirector: Ti West\nStarring: Johnny Depp, Rupert Grint, Daisy Ridley, Ian McKellen, Andrea Riseborough\nRating: 7.5/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_49/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=484283cdd1140fddde720af219c3d79fde2990ba52eacbd6e58f936e4b3d96ff",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_49/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=5ac0ee5549d4323946df1daf3b5f83626459f3aa6975e5129a830a1dfc4c27d3",
       "file_size_bytes": 14062777,
       "duration_seconds": 180.203,
       "uploaded_at": "2026-12-27T19:28:09.735965",
@@ -270,7 +270,7 @@
           "page": "https://incompetech.com",
           "duration": 205,
           "attribution": "\"Meatball Parade\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/235e883c1949d01b.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=06afcb41215a2628a2bf4e8c3697c4029968c2961e3d3359bdb40c7dec2bc9c4"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/235e883c1949d01b.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ae1c8d6809d359ea7faf3241142238ff0d9dc0f5905f3b3c489891fecc00504c"
         },
         {
           "title": "Jazz Brunch",
@@ -281,7 +281,7 @@
           "page": "https://incompetech.com",
           "duration": 323,
           "attribution": "\"Jazz Brunch\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/477a353b5d23e910.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=dbb1d9de9aa9bede9ae9f34b8413417e277de531fcd34a33783b4279452ac28a"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/477a353b5d23e910.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=3564a2854a983ea6d97c84b47fdf92b4e58ebd12a4289c3e032be5a98986cc5a"
         }
       ]
     },
@@ -290,7 +290,7 @@
       "movie_title": "King (2026)",
       "title": "King (2026) \u2014 Full Movie Recap",
       "description": "After being released from prison, a former assassin teams up with an investigative journalist to dismantle a corrupt pharmaceutical empire responsible for the murder of her family.\n\n\ud83c\udfac King (2026) \u00b7 Drama, Crime\nStarring: Gabriel Mosleh, Adam Frost Bensmail, Vicki Berlin, Josephine Chavarria H\u00f8jbjerg, Anis Al Oubaidi\nRating: 10.0/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_50/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=aa0e9666c565e261915d342414735ff62c2b893eb873676d79db7357e283f45c",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_50/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c0a4a706bd5fe85b26dd705c8bf26669239eb1f9b4ec125710c36c090104c585",
       "file_size_bytes": 23164640,
       "duration_seconds": 180.02322,
       "uploaded_at": "2026-12-27T19:34:18.818255",
@@ -304,7 +304,7 @@
           "page": "https://incompetech.com",
           "duration": 106,
           "attribution": "\"Supernatural Radio A\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/c6e2ad878569769c.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=572531a27922f63ccd013a3c34840937d69cbd640c54bba614006dc196a431bd"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/c6e2ad878569769c.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=9edecd4e0ffcd2c79f7c1203afa9e9df744a8fbdeedda4ccdcd4458fda41c914"
         },
         {
           "title": "Controlled Chaos",
@@ -315,7 +315,7 @@
           "page": "https://incompetech.com",
           "duration": 352,
           "attribution": "\"Controlled Chaos\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/ce76eb8e35cbb48d.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a3fce37e00bca2a611b4d8c70b2f93f86a5c0102aad1e5505d5ba165d211888d"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/ce76eb8e35cbb48d.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=51a9502d8378495e270257dc318e3856d61a89eb52730bc338067c19ee260992"
         }
       ]
     },
@@ -324,7 +324,7 @@
       "movie_title": "Musk (2026)",
       "title": "Musk (2026) \u2014 Full Movie Recap",
       "description": "An incisive and unvarnished examination of the life, business empire, and global influence of billionaire entrepreneur Elon Musk.\n\n\ud83c\udfac Musk (2026) \u00b7 Documentary\nDirector: Alex Gibney\nStarring: Elon Musk, Alex Gibney, Justine Musk, Ashley St. Clair, Kara Swisher\nRating: 6.8/10\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
-      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_51/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=774fa07155f725658a532f4e4bb2b9d9a96fc8b2e1bbbbf41837c49686850b58",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_51/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=f936f5cf72f51e9d5c3650893bdd9b614a80c5cee360f17866d6056f83cd2051",
       "file_size_bytes": 14003449,
       "duration_seconds": 180.203,
       "uploaded_at": "2026-12-27T19:35:29.269686",
@@ -338,7 +338,7 @@
           "page": "https://incompetech.com",
           "duration": 174,
           "attribution": "\"Touching Moments Two - Higher\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/b0a78e585f1c36d5.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=f05733ed940ed1988ddf67395fd718918ed4283ef9debc254e0449934cee7bb3"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/b0a78e585f1c36d5.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=6ff014b1a83b319fc8a63f3eff852e829019c94fe687aaf02bf0c1773446af0c"
         },
         {
           "title": "Peaceful Desolation",
@@ -349,7 +349,41 @@
           "page": "https://incompetech.com",
           "duration": 91,
           "attribution": "\"Peaceful Desolation\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
-          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/b1320083336de2fd.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T193703Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7a482563a2a1d91388e9a5eaab741bbdfe2e6a5c077b58dd0667c634f9c32855"
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/b1320083336de2fd.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a1a8175a949500c417cf7d4a7da66fc8cd3602efe99c82a9c21b4ce42cc7dec0"
+        }
+      ]
+    },
+    {
+      "project_id": 52,
+      "movie_title": "Proxies [english] (2026)",
+      "title": "Proxies [english] (2026) \u2014 Full Movie Recap",
+      "description": "A high-stakes investigation into a long-missing person leads detectives into a web of corporate deception and personal betrayal.\n\n\nThis is an original movie recap narration. All commentary is written in our own words.\n\n#MovieRecap #MovieExplanation #FullMovie",
+      "video_url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/videos/project_52/final.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=db36eb4ccfc11a3b5805e11169d992c3efb06e67ec33801a52703aab80ed231e",
+      "file_size_bytes": 11094661,
+      "duration_seconds": 180.02322,
+      "uploaded_at": "2026-12-27T19:36:33.405178",
+      "music_candidates": [
+        {
+          "title": "Egmont Overture",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 546,
+          "attribution": "\"Egmont Overture\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/e924434786073648.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=02cba10fa0f80674f88447aa883da4c3e1a96ea6e281e296705e76da1c9f4d5a"
+        },
+        {
+          "title": "Industrial Cinematic",
+          "artist": "Kevin MacLeod",
+          "license": "CC BY",
+          "license_url": "",
+          "source": "Incompetech",
+          "page": "https://incompetech.com",
+          "duration": 244,
+          "attribution": "\"Industrial Cinematic\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/",
+          "url": "https://s3.us-east-005.backblazeb2.com/movie-recap-studio-samuelprince123/music/_cache/7ed21ea8fc70322f.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0054cb4518fce550000000001%2F20261227%2Fus-east-005%2Fs3%2Faws4_request&X-Amz-Date=20261227T194350Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2397192a383ba07fbcfc45982d25cdb881cb46d707c6894c63743cd7289c63f7"
         }
       ]
     }
