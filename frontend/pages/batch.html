@@ -12,6 +12,7 @@
     <nav>
       <a href="dashboard.html">Dashboard</a>
       <a href="batch.html">Batch</a>
+      <a href="pipeline.html">Pipeline</a>
       <a href="upload.html">Upload</a>
       <a href="analysis.html">Analysis</a>
       <a href="research.html">Research</a>
@@ -86,12 +87,12 @@
     <section class="card" id="action-card" style="display:none;">
       <h3>3. Start batch</h3>
       <p class="muted">
-        Creates projects + uploads clips for all files. Then auto-runs Gemini analysis on the first one.
-        ~1-3 seconds per upload; Gemini analysis takes 30-90 seconds.
+        Creates projects and uploads clips. With automatic startup enabled, the full pipeline
+        runs for each successful upload, including the configured publishing step.
       </p>
       <label style="display:flex;gap:8px;align-items:center;margin:.5rem 0;">
-        <input type="checkbox" id="auto-analyze-check" checked style="width:18px;height:18px;">
-        <span>Auto-analyze the first movie after uploads</span>
+        <input type="checkbox" id="auto-pipeline-check" checked style="width:18px;height:18px;">
+        <span>Start full pipeline after uploads</span>
       </label>
       <button id="start-batch-btn" class="button-like" style="cursor:pointer;border:none;font:inherit;">
         🚀 Start Batch

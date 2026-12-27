@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pipeline — Movie Recap Studio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><a href="../index.html" style="color:inherit;text-decoration:none;">🎬 Movie Recap Studio</a></h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="batch.html">Batch</a>
+      <a href="pipeline.html">Pipeline</a>
+      <a href="upload.html">Upload</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="research.html">Research</a>
+      <a href="comparison.html">Comparison</a>
+      <a href="storyline.html">Storyline</a>
+      <a href="script.html">Script</a>
+      <a href="tts.html">TTS</a>
+      <a href="video.html">Video</a>
+      <a href="youtube.html">YouTube</a>
+      <a href="storage.html">Storage</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Pipeline Automation</h2>
+    <div id="status-banner" class="banner">Loading…</div>
+
+    <section class="card">
+      <h3>Summary</h3>
+      <div id="summary-box" class="muted">—</div>
+    </section>
+
+    <section class="card">
+      <h3>Projects in pipeline</h3>
+      <p class="muted">
+        Live view of every project currently in the pipeline.
+        Any error appears below the project.
+        Press Continue to resume after fixing the problem.
+        Page refreshes every 5 seconds automatically.
+      </p>
+      <div id="projects-box" class="muted">Loading…</div>
+    </section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/pipeline.js"></script>
+</body>
+</html>
